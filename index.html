@@ -10,10 +10,10 @@
 /* VOICE: a quiet night-sky card table for two; playful, never loud.
    IDEA: a deck of star-chart cards laid out on a dark observatory table.
    PICTURE: the board itself, large, at the top of every view.
-   COLOUR and TYPE: deep indigo sky, warm white cards, coral / teal / blue ink; Sora.
+   COLOUR and TYPE: deep indigo sky, warm white cards, coral / teal / purple ink; Sora.
    LAYOUT: title strip, tabs, board, then side panel (found trios, scores) that drops below on phones. */
 :root{color-scheme:dark;--bg:#121833;--bg2:#1b2347;--ink:#eef0fb;--mute:#a9b0d6;--card:#fffdf8;--line:#2c3666;--acc:#ffd166;
---c0:#e4572e;--c1:#0f9d76;--c2:#2f5bd3;--ok:#4cd39b;--bad:#ff6b6b}
+--c0:#e4572e;--c1:#0f9d76;--c2:#8e44c9;--ok:#4cd39b;--bad:#ff6b6b}
 :root[data-theme=light]{color-scheme:light;--bg:#1b2450;--bg2:#24306a}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -80,18 +80,21 @@ aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(
 .lobby input{font:800 24px Sora,sans-serif;text-transform:uppercase;letter-spacing:6px;text-align:center;padding:8px;border-radius:12px;border:1px solid var(--line);background:#0003;color:var(--ink);min-height:48px;width:100%}
 .code{font-size:44px;font-weight:800;letter-spacing:10px;color:var(--acc)}
 .or{color:var(--mute);font-size:13px}
+#gPurple[aria-pressed=true]{background:#8e44c9;border-color:#8e44c9;color:#fff}
+.badge{background:#8e44c9;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <pattern id="d0" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.25" fill="#e4572e"/></pattern>
 <pattern id="d1" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.25" fill="#0f9d76"/></pattern>
-<pattern id="d2" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.25" fill="#2f5bd3"/></pattern>
+<pattern id="d2" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.25" fill="#8e44c9"/></pattern>
 </defs></svg>
 <header>
-  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="7" r="5" fill="#e4572e"/><circle cx="8" cy="31" r="5" fill="#0f9d76"/><circle cx="32" cy="31" r="5" fill="#2f5bd3"/><path d="M20 7 8 31h24z" fill="none" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="2 3"/></svg>Trine</h1>
+  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="7" r="5" fill="#e4572e"/><circle cx="8" cy="31" r="5" fill="#0f9d76"/><circle cx="32" cy="31" r="5" fill="#8e44c9"/><path d="M20 7 8 31h24z" fill="none" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="2 3"/></svg>Trine</h1>
   <nav role="tablist">
     <button role="tab" data-v="daily" aria-selected="true">Daily</button>
+    <button role="tab" data-v="practice" aria-selected="false">Practice</button>
     <button role="tab" data-v="duel" aria-selected="false">Duel</button>
     <button role="tab" data-v="about" aria-selected="false">How to play</button>
   </nav>
@@ -108,6 +111,17 @@ aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(
     <section><h2>Your streak</h2><div class="row"><span>Current</span><b id="sCur">0 days</b></div><div class="row"><span>Best</span><b id="sBest">0 days</b></div><p class="muted" id="dNote" style="margin:6px 0 0"></p></section>
   </aside>
 </div>
+<div class="view" id="v-practice">
+  <div>
+    <div class="bar"><span class="big" id="pTime">0:00</span><span class="sub">Practice puzzle</span><span class="sub" id="pCount" style="margin-left:auto">0 of 6 trios</span></div>
+    <div class="board" id="pBoard"></div>
+  </div>
+  <aside>
+    <section><h2>Found trios</h2><ul class="trios" id="pFound"></ul></section>
+    <section><h2>Your practice</h2><div class="row"><span>Puzzles solved</span><b id="pSolved">0</b></div><div class="row"><span>Best time</span><b id="pBest">–</b></div><div class="row"><span>Average of last 10</span><b id="pAvg">–</b></div>
+    <button class="btn pri" id="pNew" style="width:100%;margin-top:12px">New puzzle</button></section>
+  </aside>
+</div>
 <div class="view" id="v-duel">
   <div>
     <div class="bar"><span class="big" id="gLeft">81</span><span class="sub">cards left in the deck</span><span class="sub" id="gState" style="margin-left:auto"></span></div>
@@ -115,7 +129,7 @@ aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(
   </div>
   <aside>
     <section><h2>Score</h2><div id="gScores"><p class="muted">No game yet.</p></div><div class="chips" id="gLocal" hidden style="margin-top:10px"></div></section>
-    <section><h2>Game</h2><p class="muted" id="gHelp">Pick how you want to play.</p><div id="gConn" class="muted" style="margin:0 0 10px"></div><button class="btn pri" id="gNew" style="width:100%" hidden>New game</button><button class="btn" id="gLeave" style="width:100%;margin-top:8px" hidden>Leave game</button></section>
+    <section><h2>Game</h2><p class="muted" id="gHelp">Pick how you want to play.</p><div id="gConn" class="muted" style="margin:0 0 10px"></div><button class="btn chip" id="gPurple" aria-pressed="false" style="width:100%;margin-bottom:8px"></button><button class="btn pri" id="gNew" style="width:100%" hidden>New game</button><button class="btn" id="gLeave" style="width:100%;margin-top:8px" hidden>Leave game</button></section>
     <section><h2>Last trio taken</h2><div class="trio" id="gLast"><div class="trio empty" style="grid-column:1/-1"></div></div><p class="muted" id="gLastBy" style="margin:6px 0 0"></p></section>
   </aside>
 </div>
@@ -126,8 +140,11 @@ aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(
   <p>A <b>trio</b> is three cards where, for each of the four features, the three cards are either all the same or all different. If two cards share a feature and the third doesn't, it isn't a trio. Any two cards have exactly one card in the deck that completes their trio, which is why the whole deck holds 1,080 trios.</p>
   <h2>Daily puzzle</h2>
   <p>Each day everyone gets the same 12 cards, picked so that exactly six trios are hiding in them. Press Start and find all six. Then tap Copy to text your time to your partner. Cards can be reused across trios. Finishing on consecutive days builds your streak.</p>
+  <h2>Practice</h2>
+  <p>Want more than one puzzle a day? Practice deals a fresh 12-card board with exactly six trios every time you press New puzzle. Practice times don't count toward your daily streak.</p>
   <h2>Duel</h2>
   <p>A head-to-head game with the full deck, either on two devices joined by a four-letter room code or sharing one device. Twelve cards are dealt. Whoever taps a valid trio first takes it, and three new cards replace it. When the table holds no trio, three more cards are dealt automatically (up to 15, 18, and so on). When the deck runs out and no trio remains, the most trios wins. A wrong guess locks you out for two seconds.</p>
+  <p><b>Purple Mode:</b> turn it on before dealing, and any trio where all three cards are purple scores 2 points instead of 1. Other trios still score 1, and the most points wins.</p>
   <h2>Where the idea comes from</h2>
   <p>The mechanics follow the card game <i>Set</i>, created in 1974 by Marsha Jean Falco, a population geneticist in Cambridge, England. While studying epilepsy in German Shepherds she drew symbols on file cards to stand for blocks of genetic information, and noticed that colleagues enjoyed spotting matching patterns in them. Set Enterprises published it in 1991, and that year it won a Mensa Select award. Its maths has drawn serious attention: the largest group of cards with no valid trio is 20, and 12 random cards contain no trio only about once in 33 deals. A daily online puzzle of 12 cards and 6 hidden sets ran for years before going away.</p>
   <p>Trine is a personal, unofficial game built on the same rules, with its own name, symbols and colours. It isn't affiliated with Set or its publishers.</p>
@@ -138,7 +155,7 @@ aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(
 <script>
 {
 const $=s=>document.querySelector(s);
-const COLORS=['#e4572e','#0f9d76','#2f5bd3'],CNAMES=['Coral','Teal','Blue'],SNAMES=['Moon','Star','Comet'],FNAMES=['Solid','Dotted','Outline'];
+const COLORS=['#e4572e','#0f9d76','#8e44c9'],CNAMES=['Coral','Teal','Purple'],SNAMES=['Moon','Star','Comet'],FNAMES=['Solid','Dotted','Outline'];
 const starPts=(()=>{let p=[];for(let i=0;i<10;i++){const r=i%2?6.2:14,a=-Math.PI/2+i*Math.PI/5;p.push((15+r*Math.cos(a)).toFixed(1)+','+(26+r*Math.sin(a)).toFixed(1))}return p.join(' ')})();
 const SHAPES=['M23 3A18 22 0 0 0 23 47A9 22 0 0 1 23 3Z',null,'M15 3C15 3 27 21 27 33A12 12 0 0 1 3 33C3 21 15 3 15 3Z'];
 const attrs=id=>[id%3,(id/3|0)%3,(id/9|0)%3,(id/27|0)%3];
@@ -165,7 +182,7 @@ function setCols(el,n){el.style.setProperty('--cols',Math.max(4,Math.ceil(n/3)))
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 // tabs
-const views=['daily','duel','about'];
+const views=['daily','practice','duel','about'];
 function show(v){if(!views.includes(v))v='daily';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.v);show(b.dataset.v)});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
@@ -212,17 +229,49 @@ async function copyResult(){if(!dState.end)return;const[c]=streaks(hist);
 $('#dCopy').onclick=copyResult;
 renderDaily();tick();renderStats();
 
+/* ---------- PRACTICE ---------- */
+const PK='trine:practice',PSK='trine:practiceStats';
+let pState=store.get(PK),pSel=[],pStats=store.get(PSK)||{count:0,best:null,recent:[]};
+function pDeal(){for(;;){const b=shuffle(Math.random).slice(0,12);if(trios(b).length===6)return b}}
+function pAnswers(){return new Set(trios(pState.board).map(key))}
+function renderPractice(){const b=$('#pBoard');setCols(b,12);const st=pState;
+ if(!st){b.innerHTML=Array(12).fill('<div class="card" style="opacity:.15;cursor:default"></div>').join('')+`<div class="cover"><strong>Practice puzzle</strong><p>A fresh board with six hidden trios, as often as you like. The clock starts when you press Start.</p><button class="btn pri" id="pStart">Start</button></div>`;
+  $('#pStart').onclick=newPractice;$('#pFound').innerHTML=Array(6).fill('<li class="trio empty"></li>').join('');$('#pCount').textContent='0 of 6 trios';$('#pTime').textContent='0:00';renderPStats();return}
+ b.innerHTML=st.board.map(id=>cardHTML(id,pSel.includes(id)?'sel':'')).join('')+
+  (st.end?`<div class="cover"><strong>Solved in ${fmt(st.end-st.start)}</strong><p>${st.end-st.start===pStats.best?'That’s your best practice time!':'Ready for another?'}</p><button class="btn pri" id="pAgain">New puzzle</button><button class="btn" id="pPeek">See the board</button></div>`:'');
+ const ag=$('#pAgain');if(ag)ag.onclick=newPractice;const pk=$('#pPeek');if(pk)pk.onclick=()=>pk.parentElement.remove();
+ $('#pCount').textContent=`${st.found.length} of 6 trios`;
+ $('#pFound').innerHTML=Array.from({length:6},(_,i)=>{const t=st.found[i];return t?`<li class="trio">${t.map(id=>cardHTML(id)).join('')}</li>`:'<li class="trio empty"></li>'}).join('');
+ pTickOnce();renderPStats()}
+function renderPStats(){$('#pSolved').textContent=pStats.count;$('#pBest').textContent=pStats.best!=null?fmt(pStats.best):'–';
+ const r=pStats.recent;$('#pAvg').textContent=r.length?fmt(r.reduce((a,b)=>a+b,0)/r.length):'–'}
+function pTickOnce(){const st=pState;$('#pTime').textContent=st&&st.start?fmt((st.end||Date.now())-st.start):'0:00'}
+let pTickT;function pTick(){clearInterval(pTickT);if(pState&&!pState.end)pTickT=setInterval(pTickOnce,500)}
+async function newPractice(){if(pState&&!pState.end&&pState.found.length&&!await ask('Start a new puzzle?','This one isn’t finished yet.'))return;
+ pSel=[];pState={board:pDeal(),found:[],start:Date.now(),end:null};store.set(PK,pState);renderPractice();pTick()}
+$('#pNew').onclick=newPractice;
+$('#pBoard').addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');const st=pState;if(!c||!st||st.end)return;const id=+c.dataset.id;
+ pSel=pSel.includes(id)?pSel.filter(x=>x!==id):[...pSel,id];
+ if(pSel.length<3){c.classList.toggle('sel',pSel.includes(id));return}
+ const t=pSel;pSel=[];const k=key(t);
+ if(!pAnswers().has(k)){renderPractice();t.forEach(id=>$(`#pBoard .card[data-id="${id}"]`).classList.add('bad'));toast('Not a trio');return}
+ if(st.found.some(f=>key(f)===k)){renderPractice();toast('Already found that one');return}
+ st.found.push([...t].sort((a,b)=>a-b));
+ if(st.found.length===6){st.end=Date.now();clearInterval(pTickT);const ms=st.end-st.start;pStats.count++;pStats.best=pStats.best==null?ms:Math.min(pStats.best,ms);pStats.recent=[...pStats.recent,ms].slice(-10);store.set(PSK,pStats);toast('All six found!')}else toast('Trio!');
+ store.set(PK,st);renderPractice()});
+renderPractice();pTick();
+
 /* ---------- DUEL ---------- */
 // mode: null (lobby) | 'local' | 'host' | 'guest'
 let mode=null,duel=null,gSel=[],lockUntil=0,localP='p1',lastSeen=null,prevBoard=[];
-let peer=null,conn=null,roomCode='',lobbyStep='pick';
+let peer=null,conn=null,roomCode='',lobbyStep='pick',purplePref=!!store.get('trine:purple');
 const ME=()=>mode==='guest'?'guest':mode==='host'?'host':localP;
 const label=id=>mode==='local'?(id==='p1'?'Player 1':'Player 2'):(id===ME()?'You':'Opponent');
-function newGame(){const deck=shuffle(Math.random);const s={gid:Date.now(),deck,pos:12,board:deck.slice(0,12),scores:{},status:'playing',last:null};topUp(s);return s}
+function newGame(){const deck=shuffle(Math.random);const s={gid:Date.now(),deck,pos:12,board:deck.slice(0,12),scores:{},trios:{},purple:purplePref,status:'playing',last:null};topUp(s);return s}
 function topUp(s){while(!trios(s.board).length&&s.pos<81){s.board.push(...s.deck.slice(s.pos,s.pos+3));s.pos+=3}if(!trios(s.board).length)s.status='over'}
 function claim(s,t,who){if(!s||s.status!=='playing')return false;if(!t.every(id=>s.board.includes(id))||!isTrio(...t))return false;
  if(s.board.length<=12&&s.pos<81){s.board=s.board.map(id=>t.includes(id)?s.deck[s.pos++]:id)}else s.board=s.board.filter(id=>!t.includes(id));
- s.scores[who]=(s.scores[who]||0)+1;s.last={by:who,cards:t,at:Date.now()};topUp(s);return true}
+ const pts=s.purple&&t.every(id=>attrs(id)[3]===2)?2:1;s.scores[who]=(s.scores[who]||0)+pts;s.trios=s.trios||{};s.trios[who]=(s.trios[who]||0)+1;s.last={by:who,cards:t,at:Date.now(),pts};topUp(s);return pts}
 function send(m){try{conn&&conn.open&&conn.send(m)}catch(e){}}
 function broadcast(){if(mode==='host')send({t:'state',s:duel});if(mode==='local')store.set('trine:localduel',duel)}
 function renderLobby(){const b=$('#gBoard');setCols(b,12);
@@ -237,11 +286,14 @@ function renderLobby(){const b=$('#gBoard');setCols(b,12);
  on('#lBack',()=>{teardown();lobbyStep='pick';renderLobby()});on('#lGo',join);
  const inp=$('#lIn');if(inp)inp.onkeydown=e=>{if(e.key==='Enter')join()};
  $('#gLeft').textContent='81';$('#gState').textContent='';$('#gScores').innerHTML='<p class="muted">No game yet.</p>';setupSide()}
-function setupSide(){$('#gLocal').hidden=mode!=='local';$('#gNew').hidden=!(mode==='local'||mode==='host');$('#gLeave').hidden=!mode;
+function setupSide(){renderPurple();$('#gLocal').hidden=mode!=='local';$('#gNew').hidden=!(mode==='local'||mode==='host');$('#gLeave').hidden=!mode;
  $('#gHelp').textContent=mode==='local'?'Playing on this device. Tap your name before you pick your trio.':mode==='host'?'You are hosting. The first to tap a valid trio takes it.':mode==='guest'?'Connected. The first to tap a valid trio takes it.':'Pick how you want to play.';
  if(mode==='local'){const g=$('#gLocal');g.innerHTML='<button class="btn chip" data-p="p1">Player 1</button><button class="btn chip" data-p="p2">Player 2</button>';
   const upd=()=>g.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===localP));upd();g.onclick=e=>{const b=e.target.closest('.chip');if(b){localP=b.dataset.p;upd()}}}}
 function setConn(t){$('#gConn').textContent=t}
+function renderPurple(){const b=$('#gPurple');b.hidden=mode==='guest';b.setAttribute('aria-pressed',purplePref);b.textContent='Purple Mode: '+(purplePref?'on':'off')}
+$('#gPurple').onclick=()=>{purplePref=!purplePref;store.set('trine:purple',purplePref);renderPurple();
+ if(duel&&mode&&duel.status==='playing'&&!!duel.purple!==purplePref)toast('Purple Mode '+(purplePref?'on':'off')+' starts with the next game');else toast('Purple Mode '+(purplePref?'on: all-purple trios score 2':'off'))};
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s)})}
 const LET='ABCDEFGHJKMNPQRSTUVWXYZ';
 const pid=c=>'trine-duel-'+c.toLowerCase();
@@ -282,13 +334,13 @@ function renderDuel(){if(!mode){renderLobby();return}
  const ids=mode==='local'?['p1','p2']:[ME(),ME()==='host'?'guest':'host'];
  if(s.status==='over'){const a=s.scores[ids[0]]||0,c=s.scores[ids[1]]||0;
   const w=a===c?'It’s a tie!':mode==='local'?(a>c?'Player 1 wins!':'Player 2 wins!'):(a>c?'You win!':'Opponent wins!');
-  b.insertAdjacentHTML('beforeend',`<div class="cover"><strong>${w}</strong><p>${a} to ${c}. The deck is spent and no trio is left.</p>${mode!=='guest'?'<button class="btn pri" id="gAgain">Play again</button>':'<button class="btn pri" id="gAgain">Ask for a rematch</button>'}</div>`);$('#gAgain').onclick=startGame}
- $('#gState').textContent=s.status==='over'?'Game over':`${s.board.length} on the table`;
+  b.insertAdjacentHTML('beforeend',`<div class="cover"><strong>${w}</strong><p>${a} to ${c}${s.purple?' points':''}. The deck is spent and no trio is left.</p>${mode!=='guest'?'<button class="btn pri" id="gAgain">Play again</button>':'<button class="btn pri" id="gAgain">Ask for a rematch</button>'}</div>`);$('#gAgain').onclick=startGame}
+ const gs=$('#gState');gs.textContent=s.status==='over'?'Game over ':`${s.board.length} on the table `;if(s.purple)gs.insertAdjacentHTML('beforeend','<span class="badge">Purple Mode</span>');
  const el=$('#gScores');el.innerHTML='';
- for(const id of ids){const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=label(id);const v=document.createElement('b');v.textContent=(s.scores[id]||0)+' trios';d.append(a,v);el.append(d)}
- if(s.last){$('#gLast').innerHTML=s.last.cards.map(id=>cardHTML(id)).join('');$('#gLastBy').textContent='Taken by '+label(s.last.by).replace('You','you')}
+ for(const id of ids){const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=label(id);const v=document.createElement('b');const tr=(s.trios||s.scores)[id]||0,pt=s.scores[id]||0;v.textContent=s.purple?`${pt} pts · ${tr} trio${tr===1?'':'s'}`:`${tr} trio${tr===1?'':'s'}`;d.append(a,v);el.append(d)}
+ if(s.last){$('#gLast').innerHTML=s.last.cards.map(id=>cardHTML(id)).join('');$('#gLastBy').textContent='Taken by '+label(s.last.by).replace('You','you')+(s.last.pts===2?' · purple trio, +2':'')}
  else{$('#gLast').innerHTML='<div class="trio empty" style="grid-column:1/-1"></div>';$('#gLastBy').textContent=''}
- if(s.last&&lastSeen!==null&&lastSeen!==s.last.at&&mode!=='local'&&s.last.by!==ME())toast('Opponent took a trio');
+ if(s.last&&lastSeen!==null&&lastSeen!==s.last.at&&mode!=='local'&&s.last.by!==ME())toast(s.last.pts===2?'Opponent took a purple trio (+2)':'Opponent took a trio');
  lastSeen=s.last?s.last.at:0}
 async function startGame(){if(mode==='guest'){send({t:'new'});toast('Asked the host for a new game');return}
  if(duel&&duel.status==='playing'&&!await ask('Start a new game?','The game in progress will end.'))return;
@@ -301,8 +353,8 @@ $('#gBoard').addEventListener('click',e=>{const c=e.target.closest('.card[data-i
  if(gSel.length<3){c.classList.toggle('sel',gSel.includes(id));return}
  const t=gSel;gSel=[];
  if(!isTrio(...t)){lockUntil=Date.now()+2000;renderDuel();t.forEach(i=>$(`#gBoard .card[data-id="${i}"]`)?.classList.add('bad'));toast('Not a trio. Two-second lockout');return}
- if(mode==='guest'){send({t:'claim',cards:t});toast('Trio!');return}
- if(claim(duel,t,ME())){toast('Trio! +1');renderDuel();broadcast()}else{toast('Too slow, those cards are gone');renderDuel()}});
+ if(mode==='guest'){send({t:'claim',cards:t});toast(duel.purple&&t.every(i=>attrs(i)[3]===2)?'Purple trio!':'Trio!');return}
+ const got=claim(duel,t,ME());if(got){toast(got===2?'Purple trio! +2':'Trio! +1');renderDuel();broadcast()}else{toast('Too slow, those cards are gone');renderDuel()}});
 addEventListener('beforeunload',teardown);
 renderLobby();
 }
