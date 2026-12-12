@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raven</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6efdc'/%3E%3Cpath d='M70 22C78 20 84 24 86 28L98 31C92 34 86 35 82 36C80 40 80 44 78 48C76 58 70 66 60 72C52 77 44 80 36 82L14 94L18 86L10 84C22 76 30 66 38 56C46 44 54 30 62 25C65 23 67 22 70 22Z' fill='%2316161a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm family card table; plain words, nothing small or fiddly.
+   IDEA: a green felt table with bold, solid-colour cards and a cream Raven card.
+   COLOUR and TYPE: deep green felt, cream ink, gold for "your turn"; Atkinson Hyperlegible, big. */
+:root{color-scheme:dark;--felt:#0f3d2e;--felt2:#14503c;--panel:#0b2f23;--ink:#fbf6e9;--mute:#cfe3d6;--gold:#f2c14e;--line:#2f6b54;--bad:#ff8a80;--ok:#9be7b0;
+ --R:#c62f3a;--Y:#f3c018;--G:#1f8a4c;--K:#232328;--cw:clamp(58px,12vw,104px)}
+*{box-sizing:border-box;min-width:0}
+html{font-size:20px}
+html{background:var(--felt)}
+body{margin:0;background-color:var(--felt);background-image:linear-gradient(var(--felt2),var(--felt) 700px);background-repeat:no-repeat;color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;line-height:1.4;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px max(3vw,12px);max-width:1100px;margin:auto}
+header h1{margin:0;font-size:1.7rem;display:flex;align-items:center;gap:10px;cursor:pointer}
+header h1 svg{width:44px;height:44px;color:#f6efdc;--eye:#0f3d2e}
+.hero .raven{--eye:#0f3d2e}
+header .sp{flex:1}
+main{max-width:1100px;margin:auto;padding:0 max(3vw,12px) 60px}
+button{font:inherit}
+.btn{font-weight:700;font-size:1.05rem;color:var(--ink);background:var(--felt2);border:2px solid var(--line);border-radius:14px;padding:12px 20px;min-height:56px;cursor:pointer}
+.btn.pri{background:var(--gold);color:#1d1a10;border-color:var(--gold)}
+.btn.big{font-size:1.3rem;min-height:72px;padding:14px 26px;width:100%}
+.btn.sm{font-size:.9rem;min-height:44px;padding:8px 14px}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+input,select{font:inherit;font-size:1.1rem;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:#111;min-height:52px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.panel h2{margin:0 0 10px;font-size:1.3rem}
+.muted{color:var(--mute)}
+.stack{display:grid;gap:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.hero .raven{width:150px}
+.hero p{font-size:1.15rem;margin:0;max-width:34ch}
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.rule{text-align:left;background:var(--felt);border:3px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;color:var(--ink)}
+.rule b{display:block;font-size:1.15rem}
+.rule span{display:block;font-size:.92rem;color:var(--mute);margin-top:4px}
+.rule[aria-pressed=true]{border-color:var(--gold);background:#1b5a44}
+.rule:disabled{opacity:.6;cursor:default}
+ul.sum{margin:6px 0 0;padding-left:1.2em}ul.sum li{margin:4px 0}
+details summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:8px 0}
+.cust{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:8px}
+.cust label{display:grid;gap:4px;font-size:.95rem}
+.code{font-size:2.6rem;font-weight:700;letter-spacing:.3em;color:var(--gold)}
+.seats{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.seats li{background:var(--felt);border-radius:12px;padding:10px 14px;font-size:1.1rem}
+/* table */
+.score{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.score .s{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-size:1.05rem}
+.score .s b{font-size:1.4rem;font-variant-numeric:tabular-nums;margin-left:6px}
+.score .s.mine{border-color:var(--gold)}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-size:1.05rem}
+.badge svg{width:26px;height:26px}
+.opps{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.chip{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:8px 14px;min-width:150px;text-align:center}
+.chip .nm{font-weight:700;font-size:1.15rem}
+.chip .tg{font-size:.85rem;color:var(--mute)}
+.chip.turn{border-color:var(--gold);box-shadow:0 0 0 3px #f2c14e55}
+.tag{display:inline-block;background:#ffffff1f;border-radius:8px;padding:1px 8px;margin:2px;font-size:.85rem;color:var(--ink)}
+.tag.g{background:var(--gold);color:#1d1a10}
+.trick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;min-height:calc(var(--cw)*1.4 + 40px);align-items:flex-start;background:#0000002a;border-radius:20px;padding:14px}
+.trick .slot{display:grid;justify-items:center;gap:4px;font-size:.95rem}
+.trick .slot.win .card{box-shadow:0 0 0 5px var(--gold)}
+.trick .slot.win span{color:var(--gold);font-weight:700}
+.status{font-size:1.4rem;font-weight:700;text-align:center;margin:14px 0 6px}
+.status.go{color:var(--gold)}
+.sub{text-align:center;color:var(--mute);margin:0 0 10px;font-size:1.05rem}
+.act{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;margin:10px 0}
+.bidnum{font-size:2.4rem;font-weight:700;min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px 0 6px}
+.card{position:relative;width:var(--cw);aspect-ratio:5/7;border-radius:12px;border:3px solid #ffffffcc;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 3px 0 #0005,0 8px 14px #0004;padding:0;cursor:default;transition:transform .12s,opacity .12s;font-family:inherit;flex:none}
+button.card{cursor:pointer}
+.card .n{font-size:calc(var(--cw)*.5);line-height:1}
+.card .c{position:absolute;top:4px;left:6px;font-size:calc(var(--cw)*.2);line-height:1;display:grid;justify-items:center;gap:2px}
+.card .c svg{width:calc(var(--cw)*.17);height:calc(var(--cw)*.17)}
+.card .b{position:absolute;bottom:5px;right:6px;width:calc(var(--cw)*.22);height:calc(var(--cw)*.22)}
+.card.s-R{background:var(--R);color:#fff}
+.card.s-Y{background:var(--Y);color:#1d1a10}
+.card.s-G{background:var(--G);color:#fff}
+.card.s-K{background:var(--K);color:#fff}
+.card.s-X{background:#f6efdc;color:#16161a;border-color:#c9a227}
+.card.s-X svg.rv{width:96%;height:auto;margin-bottom:12%}
+.card.s-X .rn{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:calc(var(--cw)*.13);letter-spacing:.08em}
+.card.sel{transform:translateY(-16px);box-shadow:0 0 0 5px var(--gold),0 10px 18px #0006}
+.card.dim{opacity:.38}
+.card.out{transform:translateY(10px);opacity:.55;box-shadow:0 0 0 4px var(--bad)}
+.card .new{position:absolute;top:-12px;right:-8px;background:var(--gold);color:#1d1a10;border-radius:8px;font-size:.7rem;padding:1px 6px}
+.card.small{--cw:54px}
+.pick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pick button{display:flex;align-items:center;gap:8px;border-radius:14px;padding:10px 16px;min-height:60px;font-weight:700;font-size:1.1rem;border:3px solid transparent;cursor:pointer}
+.pick button svg{width:26px;height:26px}
+.pick button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.pk-R{background:var(--R);color:#fff}.pk-Y{background:var(--Y);color:#1d1a10}.pk-G{background:var(--G);color:#fff}.pk-K{background:var(--K);color:#fff}
+table.res{border-collapse:collapse;width:100%;font-size:1.05rem}
+table.res td,table.res th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+table.res td.n{text-align:right;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111d;color:#fff;padding:14px 22px;border-radius:14px;font-size:1.1rem;z-index:9;max-width:90vw;text-align:center}
+.foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+@media(max-width:600px){html{font-size:18px}.chip{min-width:120px;padding:6px 10px}.hero .raven{width:110px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header><h1 id="home" title="Back to start"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#raven"/></svg>Raven</h1><span class="sp"></span><span id="conn" class="muted"></span></header>
+<main id="app"></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <g id="raven">
+   <path d="M28 89H94" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>
+   <path d="M60 19C68 14 78 15 84 21C90 22 96 26 99 32C94 33 88 34 83 34C84 37 83 40 80 42L82 46L77 46L78 50L73 50C72 62 64 72 52 77C45 80 39 81 33 82L7 93L11 85L4 81C16 75 25 66 31 55C37 44 46 30 52 24C55 21 57 20 60 19Z" fill="currentColor"/>
+   <path d="M36 62C46 52 58 46 70 46M40 69C50 62 60 58 70 57" stroke="var(--eye,#f6efdc)" stroke-width="1.6" fill="none" opacity=".35"/>
+   <path d="M55 75L53 89M63 71L65 89" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+   <circle cx="76" cy="25.5" r="2.4" fill="var(--eye,#f6efdc)"/>
+  </g>
+  <path id="sy-R" d="M12 4.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15Z"/>
+  <path id="sy-Y" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7L12 17.2 5.7 20.9l1.7-7L2 9.2l7.1-.6Z"/>
+  <path id="sy-G" d="M4 20C4 9 11 4 21 3C21 14 15 20 4 20ZM4 20L14 10" />
+  <path id="sy-K" d="M15 2.5a9.5 9.5 0 1 0 6.5 15.5A8 8 0 0 1 15 2.5Z"/>
+ </defs>
+</svg>
+<script>
+'use strict';
+/* ================= RULES ENGINE ================= */
+const SUITS=['R','Y','G','K'];
+const SN={R:'Red',Y:'Yellow',G:'Green',K:'Black',X:'Raven'};
+const BOTN=['Robin','Wren','Finch','Lark','Jay'];
+const BASE={players:4,mode:'partners',low:5,ones:'none',bird:true,birdRank:'high',birdValue:20,birdAny:true,nest:5,minBid:70,step:5,win:300,bury:true,lastBonus:0,stuck:false,firstBid:'left',firstLead:'left',onesValue:15};
+const PRESETS=[
+ {id:'standard',name:'Standard rules',blurb:'The rules from the box. 4 players in two teams, cards 5 to 14 plus the Raven, game to 300. Card players also call this Kentucky Discard.',cfg:{}},
+ {id:'kentucky',name:'Kentucky style (1s high)',blurb:'Adds the 1s as the highest card in each color, worth 15. Bids start at 100, no points in the nest, game to 500.',cfg:{ones:'high',birdAny:false,minBid:100,win:500,bury:false,stuck:true,firstLead:'bidder'}},
+ {id:'call',name:'Call a partner',blurb:'Whole deck, 13 cards each. The bidder names a card, and whoever holds it is their secret partner. Raven ranks between 10 and 11.',cfg:{mode:'call',low:2,ones:'high',birdRank:'mid',birdAny:false,minBid:100,win:500,lastBonus:20,firstBid:'dealer',firstLead:'bidder'}},
+ {id:'three',name:'Three players',blurb:'The box rules for 3: cards 4 to 14, no Raven. The bidder plays alone against the other two. Game to 200.',cfg:{players:3,mode:'solo',low:4,bird:false,minBid:50,win:200}},
+ {id:'five',name:'Five or six players',blurb:'Cards 1 to 14, no Raven. The bidder calls a partner by naming a card. Game to 150.',cfg:{players:5,mode:'call',low:2,ones:'low',bird:false,nest:6,minBid:30,win:150}},
+ {id:'mom',name:"Mom's House Rules",blurb:'Coming soon. These will be added as soon as LC sends them.',pending:true,cfg:{}}
+];
+const presetCfg=id=>({...BASE,...(PRESETS.find(p=>p.id===id)||PRESETS[0]).cfg});
+function deckOf(c){const d=[];for(const s of SUITS)for(let r=1;r<=14;r++){if(r===1){if(c.ones==='none')continue}else if(r<c.low)continue;d.push(s+r)}if(c.bird)d.push('X');return d}
+function cpts(cfg,c){if(c==='X')return cfg.birdValue;const r=+c.slice(1);if(r===5)return 5;if(r===10||r===14)return 10;if(r===1&&cfg.ones==='high')return cfg.onesValue;return 0}
+function totalPts(cfg){return deckOf(cfg).reduce((s,c)=>s+cpts(cfg,c),0)+cfg.lastBonus}
+function rk(cfg,c){if(c==='X')return{high:100,mid:10.5,low:0.5}[cfg.birdRank];const r=+c.slice(1);return r===1&&cfg.ones==='high'?15:r}
+function eff(G,c){return c==='X'?(G.trump||'X'):c[0]}
+function layout(cfg){const d=deckOf(cfg).length;const hand=Math.floor((d-cfg.nest)/cfg.players);return{deck:d,hand,aside:d-cfg.nest-hand*cfg.players}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const seq=n=>[...Array(n).keys()];
+function addLog(G,t){if(G.sim)return;G.log.push(t);if(G.log.length>8)G.log.shift()}
+function newGame(cfg,seats){const n=cfg.players;const G={cfg:{...cfg},n,names:seats.map(s=>s.name),kinds:seats.map(s=>s.kind),cids:seats.map(s=>s.cid||null),scores:Array(n).fill(0),dealer:Math.random()*n|0,handNo:0,history:[],log:[],est:{}};deal(G);return G}
+function deal(G){const{cfg,n}=G;const d=shuffle(deckOf(cfg));const L=layout(cfg);G.handNo++;G.hands=seq(n).map(()=>d.splice(0,L.hand));G.nest=d.splice(0,cfg.nest);G.aside=d;
+ G.phase='bid';G.bids=Array(n).fill(null);G.high=null;G.bidder=-1;G.bid=0;G.trump=null;G.call=null;G.partner=-1;G.partnerKnown=false;G.discards=[];G.nestCards=[];G.trick=[];G.lastTrick=null;
+ G.taken=seq(n).map(()=>[]);G.tricks=Array(n).fill(0);G.pause=false;G.result=null;G.est={};G.turn=cfg.firstBid==='dealer'?G.dealer:(G.dealer+1)%n;addLog(G,'Hand '+G.handNo+'. '+G.names[G.dealer]+' dealt.')}
+function legal(G,p){const h=G.hands[p];if(!G.trick.length)return h.slice();const L=eff(G,G.trick[0].c);const f=h.filter(c=>eff(G,c)===L);if(!f.length)return h.slice();if(G.cfg.birdAny&&h.includes('X')&&!f.includes('X'))f.push('X');return f}
+function strength(G,c,L){const e=eff(G,c);return e===G.trump?200+rk(G.cfg,c):e===L?rk(G.cfg,c):-1}
+function winnerOf(G,trick){const L=eff(G,trick[0].c);let b=null,bv=-2;for(const t of trick){const v=strength(G,t.c,L);if(v>bv){bv=v;b=t.p}}return b}
+function side(G,q){if(G.cfg.mode==='partners')return q%2;return(q===G.bidder||q===G.partner)?'B':'D'}
+function apply(G,p,a){
+ if(!a||G.pause)return'Please wait';
+ if(a.type==='next'){if(G.phase!=='handEnd')return'Not now';G.dealer=(G.dealer+1)%G.n;deal(G);return null}
+ if(p!==G.turn)return'It is not your turn';
+ const cfg=G.cfg;
+ if(G.phase==='bid'){
+  if(a.type==='pass'){G.bids[p]='pass';addLog(G,G.names[p]+' passed.')}
+  else if(a.type==='bid'){const mn=G.high?G.high.amt+cfg.step:cfg.minBid;const amt=+a.amt;if(!(amt>=mn&&amt<=totalPts(cfg)&&amt%cfg.step===0))return'That bid is not allowed';G.bids[p]=amt;G.high={seat:p,amt};addLog(G,G.names[p]+' bid '+amt+'.')}
+  else return'Bid or pass';
+  afterBid(G);return null}
+ if(G.phase==='nest'){
+  if(a.type!=='nest')return'Finish the nest first';
+  const h=G.hands[p],need=G.nestCards.length,ds=Array.isArray(a.discards)?a.discards:[];
+  if(ds.length!==need||new Set(ds).size!==need||!ds.every(c=>h.includes(c)))return'Choose '+need+' cards to set aside';
+  if(!cfg.bury){const z=h.filter(c=>cpts(cfg,c)===0).length;if(z>=need&&ds.some(c=>cpts(cfg,c)>0))return'In these rules, point cards cannot go in the nest'}
+  if(!SUITS.includes(a.trump))return'Pick a trump color';
+  let partner=-1;
+  if(cfg.mode==='call'){const c=a.call;if(!c||!deckOf(cfg).includes(c))return'Pick a card to call for your partner';if(h.includes(c)&&!ds.includes(c))return'Call a card that is not in your hand';partner=G.hands.findIndex((hh,q)=>q!==p&&hh.includes(c));G.call=c}
+  G.hands[p]=h.filter(c=>!ds.includes(c));G.discards=ds.slice();G.trump=a.trump;G.partner=partner;G.phase='play';
+  G.turn=cfg.firstLead==='bidder'?p:(G.dealer+1)%G.n;
+  addLog(G,G.names[p]+' named '+SN[a.trump]+' as trump'+(G.call?' and called '+cardName(G.call):'')+'.');return null}
+ if(G.phase==='play'){
+  if(a.type!=='play')return'Play a card';const c=a.card;
+  if(!G.hands[p].includes(c))return'That card is not in your hand';
+  if(!legal(G,p).includes(c))return'You must play '+SN[eff(G,G.trick[0].c)]+' if you have it';
+  G.hands[p].splice(G.hands[p].indexOf(c),1);G.trick.push({p,c});
+  if(G.call&&c===G.call&&G.partner>=0&&!G.partnerKnown){G.partnerKnown=true;addLog(G,G.names[p]+' is the partner!')}
+  if(G.trick.length===G.n){G.pause=true;G.trickWinner=winnerOf(G,G.trick)}else G.turn=(p+1)%G.n;
+  return null}
+ return'Not now'}
+function afterBid(G){const n=G.n,cfg=G.cfg;const act=seq(n).filter(q=>G.bids[q]!=='pass');
+ if(!act.length){if(cfg.stuck){G.high={seat:G.dealer,amt:cfg.minBid};G.bids[G.dealer]=cfg.minBid;addLog(G,'Everyone passed, so '+G.names[G.dealer]+' (the dealer) takes it at '+cfg.minBid+'.');startNest(G)}
+  else{addLog(G,'Everyone passed. New deal.');G.dealer=(G.dealer+1)%n;deal(G)}return}
+ if(G.high&&act.length===1&&act[0]===G.high.seat){startNest(G);return}
+ let q=G.turn;do{q=(q+1)%n}while(G.bids[q]==='pass');G.turn=q}
+function startNest(G){G.bidder=G.high.seat;G.bid=G.high.amt;G.phase='nest';G.turn=G.bidder;G.nestCards=G.nest.slice();G.hands[G.bidder].push(...G.nest);G.nest=[];addLog(G,G.names[G.bidder]+' won the bid at '+G.bid+'.')}
+function resolveTrick(G){if(!G.pause)return;const w=G.trickWinner;G.taken[w].push(...G.trick.map(t=>t.c));G.tricks[w]++;G.lastTrick={cards:G.trick,w};G.trick=[];G.pause=false;G.turn=w;
+ if(G.hands.every(h=>!h.length)){G.lastWinner=w;endHand(G)}}
+function endHand(G){const cfg=G.cfg,n=G.n;const pts=G.taken.map(t=>t.reduce((s,c)=>s+cpts(cfg,c),0));const nestPts=G.discards.reduce((s,c)=>s+cpts(cfg,c),0);pts[G.lastWinner]+=nestPts+cfg.lastBonus;
+ const bs=side(G,G.bidder);let B=0,D=0;seq(n).forEach(q=>{if(side(G,q)===bs)B+=pts[q];else D+=pts[q]});const made=B>=G.bid;
+ const delta=seq(n).map(q=>side(G,q)===bs?(made?B:-G.bid):D);G.scores=G.scores.map((s,q)=>s+delta[q]);
+ G.result={pts,B,D,made,delta,nestPts,discards:G.discards.slice(),bidder:G.bidder,bid:G.bid,trump:G.trump,partner:G.partner,call:G.call,lastWinner:G.lastWinner};
+ G.phase='handEnd';if(!G.sim){G.history.push({hand:G.handNo,bidder:G.bidder,bid:G.bid,made,B,D,scores:G.scores.slice()});addLog(G,made?G.names[G.bidder]+"'s side made the bid.":G.names[G.bidder]+"'s side was set.")}
+ const top=Math.max(...G.scores);if(top>=cfg.win){const L=seq(n).filter(q=>G.scores[q]===top);const k=new Set(L.map(q=>cfg.mode==='partners'?q%2:q));if(k.size===1){G.phase='over';G.winners=L}}}
+/* ================= COMPUTER PLAYERS ================= */
+function isAlly(G,p,q){if(p===q)return true;if(G.cfg.mode==='partners')return p%2===q%2;if(G.bidder<0)return false;
+ if(p===G.bidder)return q===G.partner&&G.partnerKnown;if(p===G.partner)return q===G.bidder;if(q===G.bidder)return false;
+ if(G.partnerKnown||G.partner<0&&G.cfg.mode==='solo')return q!==G.partner;return false}
+function botNest(G,p){const cfg=G.cfg,h=G.hands[p],need=G.nestCards.length;
+ let T='R',bs=-1;for(const s of SUITS){const sc=h.filter(c=>c[0]===s).reduce((t,c)=>t+6+rk(cfg,c)*.8,0);if(sc>bs){bs=sc;T=s}}
+ const g2={trump:T};const len=s=>h.filter(c=>c!=='X'&&c[0]===s).length;const top=cfg.ones==='high'?15:14;
+ const keep=c=>{if(c==='X')return 3000;if(c[0]===T)return 1000+rk(cfg,c);const r=rk(cfg,c);let v=r;if(r>=top)v+=40;else if(r>=top-1&&len(c[0])>=2)v+=12;v-=Math.max(0,4-len(c[0]))*2;v+=cpts(cfg,c)*.6;return v};
+ let pool=h.slice();if(!cfg.bury){const z=h.filter(c=>cpts(cfg,c)===0);if(z.length>=need)pool=z}
+ pool.sort((a,b)=>keep(a)-keep(b));const ds=pool.slice(0,need);let call;
+ if(cfg.mode==='call'){const kept=h.filter(c=>!ds.includes(c));const deck=deckOf(cfg);const free=c=>!kept.includes(c)&&!ds.includes(c);
+  call=deck.filter(c=>eff(g2,c)===T).sort((a,b)=>rk(cfg,b)-rk(cfg,a)).find(free)||deck.filter(free).sort((a,b)=>rk(cfg,b)-rk(cfg,a))[0]}
+ return{type:'nest',discards:ds,trump:T,call}}
+function botPlay(G,p){const cfg=G.cfg,n=G.n,T=G.trump;const L=legal(G,p);if(L.length===1)return L[0];const h=G.hands[p];
+ const seen=new Set();G.taken.forEach(t=>t.forEach(c=>seen.add(c)));G.trick.forEach(t=>seen.add(t.c));
+ const unk=deckOf(cfg).filter(c=>!seen.has(c)&&!h.includes(c)&&!(p===G.bidder&&G.discards.includes(c)));
+ const isT=c=>eff(G,c)===T,pts=c=>cpts(cfg,c);
+ const boss=c=>{const e=eff(G,c);return!unk.some(u=>eff(G,u)===e&&rk(cfg,u)>rk(cfg,c))};
+ const low=arr=>arr.slice().sort((a,b)=>(pts(a)-pts(b))||(isT(a)-isT(b))||(rk(cfg,a)-rk(cfg,b)))[0];
+ const bidSide=isAlly(G,p,G.bidder);
+ if(!G.trick.length){
+  const tr=L.filter(isT);const unkTr=unk.filter(isT).length;
+  if(bidSide&&tr.length&&unkTr>0){const b=tr.filter(boss).sort((a,b)=>rk(cfg,b)-rk(cfg,a));if(b.length)return b[0];if(p===G.bidder&&tr.length>=3)return low(tr)}
+  const nb=L.filter(c=>!isT(c)&&boss(c)).sort((a,b)=>rk(cfg,b)-rk(cfg,a));if(nb.length)return nb[0];
+  const nt=L.filter(c=>!isT(c)&&pts(c)===0);
+  if(nt.length){const cnt=s=>h.filter(c=>eff(G,c)===s).length;nt.sort((a,b)=>cnt(a[0])-cnt(b[0])||rk(cfg,a)-rk(cfg,b));return nt[0]}
+  return low(L)}
+ const Ld=eff(G,G.trick[0].c);const w=winnerOf(G,G.trick);const wc=G.trick.find(t=>t.p===w).c;const last=G.trick.length===n-1;
+ const tp=G.trick.reduce((s,t)=>s+pts(t.c),0);const sv=c=>strength(G,c,Ld);
+ if(isAlly(G,p,w)){const safe=last||(boss(wc)&&(isT(wc)||!unk.some(isT)||Ld===T));
+  if(safe){const s=L.slice().sort((a,b)=>pts(b)-pts(a)||rk(cfg,a)-rk(cfg,b));if(pts(s[0])>0&&!(isT(s[0])&&s[0]!=='X'&&boss(s[0])&&!last))return s[0]}
+  return low(L)}
+ const win=L.filter(c=>sv(c)>sv(wc)).sort((a,b)=>sv(a)-sv(b));
+ if(win.length){const c=win[0];
+  if(last)return(pts(c)>0||tp>0||!isT(c)||bidSide)?c:low(L);
+  if(isT(c)&&Ld!==T){if(tp>0||bidSide)return c}
+  else{const bw=win.filter(boss);if(bw.length&&(tp>0||pts(bw[0])>0||bidSide))return bw[0];if(boss(c))return c}}
+ return low(L)}
+function estimate(G,p){const cfg=G.cfg,n=G.n;const mine=G.hands[p].slice();const unk=deckOf(cfg).filter(c=>!mine.includes(c));const S=30,res=[];
+ for(let s=0;s<S;s++){const u=shuffle(unk.slice());const H=G.hands.map((h,q)=>q===p?mine.slice():u.splice(0,h.length));const nest=u.splice(0,cfg.nest);
+  const g={cfg,n,names:G.names,hands:H,nest,aside:u,phase:'bid',bids:Array(n).fill(null),high:{seat:p,amt:cfg.minBid},dealer:G.dealer,trump:null,call:null,partner:-1,partnerKnown:false,trick:[],taken:seq(n).map(()=>[]),tricks:Array(n).fill(0),discards:[],scores:Array(n).fill(0),sim:true,pause:false};
+  startNest(g);apply(g,p,botNest(g,p));let guard=0;while(g.phase==='play'&&guard++<400){if(g.pause){resolveTrick(g);continue}const e=apply(g,g.turn,{type:'play',card:botPlay(g,g.turn)});if(e)break}
+  res.push(g.result?g.result.B:0)}
+ res.sort((a,b)=>b-a);const v=res[Math.ceil(S*0.6)-1];return Math.floor(v/cfg.step)*cfg.step}
+function botBid(G,p){if(G.est[p]==null)G.est[p]=estimate(G,p)+(Math.random()<.3?cfgStep(G):0);const cfg=G.cfg;const next=G.high?G.high.amt+cfg.step:cfg.minBid;
+ let lim=G.est[p];if(G.high&&cfg.mode==='partners'&&G.high.seat%2===p%2)lim-=15;
+ return next<=lim?{type:'bid',amt:next}:{type:'pass'}}
+const cfgStep=G=>G.cfg.step;
+function botAct(G,p){if(G.pause||G.turn!==p)return;let a;
+ if(G.phase==='bid')a=botBid(G,p);else if(G.phase==='nest')a=botNest(G,p);else if(G.phase==='play')a={type:'play',card:botPlay(G,p)};else return;
+ const e=apply(G,p,a);if(e&&G.phase==='bid')apply(G,p,{type:'pass'})}
+/* ================= VIEWS ================= */
+function cardName(c){return c==='X'?'the Raven':SN[c[0]]+' '+c.slice(1)}
+function viewFor(G,seat){const v={};for(const k of['cfg','n','names','kinds','scores','dealer','handNo','history','log','phase','bids','high','bidder','bid','trump','call','partnerKnown','trick','lastTrick','tricks','pause','trickWinner','result','turn','winners'])v[k]=G[k];
+ const open=G.phase==='handEnd'||G.phase==='over';
+ v.hand=G.hands[seat].slice();v.counts=G.hands.map(h=>h.length);v.me=seat;
+ v.partner=(G.partnerKnown||seat===G.partner||open||G.cfg.mode==='solo')?G.partner:-1;
+ v.discards=(open||seat===G.bidder)?G.discards:[];v.nestCards=seat===G.bidder&&G.phase==='nest'?G.nestCards:null;
+ v.ptsTaken=G.taken.map(t=>t.reduce((s,c)=>s+cpts(G.cfg,c),0));v.online=G.online;v.offline=G.offline||[];return v}
+/* ================= APP STATE ================= */
+const $=s=>document.querySelector(s);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let cid=store.get('raven:cid');if(!cid){cid=Math.random().toString(36).slice(2,10);store.set('raven:cid',cid)}
+let myName=store.get('raven:name')||'';
+let presetId=store.get('raven:preset')||'standard';
+let cfg=store.get('raven:cfg')||presetCfg(presetId);
+if(PRESETS.find(p=>p.id===presetId&&p.pending)){presetId='standard';cfg=presetCfg('standard')}
+let oneTap=!!store.get('raven:onetap');
+let screen='home';     // home | lobby | table
+let role=null;         // solo | host | guest
+let G=null,V=null,mySeat=0,LB=null;
+let peer=null,hostConn=null,conns={},roomCode='';
+let sel=null,bidAmt=0,nestSel=new Set(),nestTrump=null,nestCall=null,showLast=false;
+let botTimer=null;
+/* ================= RENDER ================= */
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const sym=s=>`<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="${s==='G'?1.6:0}" aria-hidden="true"><use href="#sy-${s}"/></svg>`;
+function cardHTML(c,cls='',attrs=''){const tag=attrs.includes('data-c')?'button':'div';
+ if(c==='X')return`<${tag} class="card s-X ${cls}" ${attrs} aria-label="The Raven"><svg class="rv" viewBox="0 0 100 100" aria-hidden="true"><use href="#raven"/></svg><span class="rn">RAVEN</span></${tag}>`;
+ const s=c[0],r=c.slice(1);return`<${tag} class="card s-${s} ${cls}" ${attrs} aria-label="${SN[s]} ${r}"><span class="c">${r}${sym(s)}</span><span class="n">${r}</span><span class="b">${sym(s)}</span></${tag}>`}
+function sortHand(h,trump){const order=trump?[trump,...SUITS.filter(s=>s!==trump)]:SUITS;const tmp={trump,cfg:V?V.cfg:cfg};
+ return h.slice().sort((a,b)=>{const ea=a==='X'?(trump||'_'):a[0],eb=b==='X'?(trump||'_'):b[0];if(ea!==eb)return order.indexOf(ea)-order.indexOf(eb);return rk(tmp.cfg,b)-rk(tmp.cfg,a)})}
+function rulesList(c){const L=layout(c),out=[];
+ out.push(c.players+' players. '+({partners:c.players===4?'Two teams of two; partners sit across from each other.':'Two teams; every other seat is your partner.',call:'The bidder names a card, and whoever holds it becomes their partner (a secret until that card is played).',solo:'The bidder plays alone against everyone else.'})[c.mode]);
+ const lo=c.ones==='none'?c.low:1;out.push('Deck: '+(c.ones==='none'?c.low+' to 14':c.low>2?'1 and '+c.low+' to 14':'1 to 14')+' in four colors'+(c.bird?', plus the Raven':'')+' ('+L.deck+' cards). Each player gets '+L.hand+(c.nest?', with '+c.nest+' in the nest':'')+(L.aside?', and '+L.aside+' set aside unseen':'')+'.');
+ if(c.ones!=='none')out.push(c.ones==='high'?'1s are the highest card in each color.':'1s are the lowest card.');
+ if(c.bird)out.push('The Raven is '+({high:'the highest trump',mid:'a trump that ranks between 10 and 11',low:'the lowest trump'})[c.birdRank]+', worth '+c.birdValue+' points. '+(c.birdAny?'You may play it at any time, even if you could follow the color.':'It counts as a trump card, so you play it only when you could play trump.'));
+ out.push('Point cards: 5s are worth 5, 10s and 14s are worth 10'+(c.ones==='high'?', 1s are worth '+c.onesValue:'')+(c.bird?', the Raven '+c.birdValue:'')+(c.lastBonus?', and the last trick earns '+c.lastBonus:'')+'. '+totalPts(c)+' points in each hand.');
+ out.push('Bidding starts at '+c.minBid+' and goes up by '+c.step+'. '+(c.firstBid==='dealer'?'The dealer bids first.':'The player left of the dealer bids first.')+' '+(c.stuck?'If everyone passes, the dealer must take it at '+c.minBid+'.':'If everyone passes, the cards are dealt again.'));
+ out.push('The high bidder picks up the nest, sets aside the same number of cards'+(c.bury?'':' (no point cards, if they can help it)')+', then names trump. Whoever takes the last trick also gets the points in the nest.');
+ out.push((c.firstLead==='bidder'?'The bidder leads first.':'The player left of the dealer leads first.')+' Follow the color that was led if you can; if you can\'t, play anything, including trump.');
+ out.push('If the bidding side reaches its bid, it scores what it took. If not, it loses the amount of the bid. The other side always scores what it took. First to '+c.win+' wins.');
+ return out}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function render(){const app=$('#app');
+ if(screen==='home')app.innerHTML=homeHTML();
+ else if(screen==='lobby')app.innerHTML=lobbyHTML();
+ else app.innerHTML=tableHTML();
+ if(screen==='home'||screen==='lobby'&&role==='host')wireRules()}
+function rulesPicker(locked){return`<div class="rules">${PRESETS.map(p=>`<button class="rule" data-preset="${p.id}" aria-pressed="${p.id===presetId}" ${p.pending||locked?'disabled':''}><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></button>`).join('')}</div>
+ <details ${store.get('raven:custOpen')?'open':''} id="custD"><summary>See or change the details of these rules</summary><ul class="sum">${rulesList(cfg).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${locked?'':custHTML()}</details>`}
+function opt(k,label,opts){return`<label>${label}<select data-k="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(cfg[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`}
+function custHTML(){const nums=(a,b,s)=>{const o=[];for(let i=a;i<=b;i+=s)o.push([i,i]);return o};
+ return`<p class="muted">Changing anything here makes it your own version of the selected rules. It is remembered on this device.</p><div class="cust">
+ ${opt('players','Players',[[3,3],[4,4],[5,5],[6,6]])}
+ ${opt('mode','Teams',[['partners','Fixed partners (4 or 6 players)'],['call','Bidder calls a partner'],['solo','Bidder plays alone']])}
+ ${opt('low','Lowest number card',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']])}
+ ${opt('ones','The 1s',[['none','Leave them out'],['high','Highest card, worth 15'],['low','Lowest card, no points']])}
+ ${opt('bird','Raven card',[['true','In the deck'],['false','Leave it out']])}
+ ${opt('birdRank','Raven rank',[['high','Highest trump'],['mid','Between 10 and 11'],['low','Lowest trump']])}
+ ${opt('birdValue','Raven points',[[20,20],[10,10],[0,0]])}
+ ${opt('birdAny','Playing the Raven',[['true','Any time'],['false','Only when you could play trump']])}
+ ${opt('nest','Cards in the nest',nums(2,8,1))}
+ ${opt('bury','Point cards in the nest',[['true','Allowed'],['false','Not allowed']])}
+ ${opt('minBid','Lowest bid',nums(30,150,5))}
+ ${opt('win','Game to',nums(100,1000,50))}
+ ${opt('lastBonus','Bonus for the last trick',[[0,'None'],[10,10],[20,20]])}
+ ${opt('stuck','When everyone passes',[['false','Deal again'],['true','Dealer must bid']])}
+ ${opt('firstBid','Who bids first',[['left','Left of dealer'],['dealer','The dealer']])}
+ ${opt('firstLead','Who leads first',[['left','Left of dealer'],['bidder','The bidder']])}
+ </div><p><button class="btn sm" id="custReset">Reset to the selected rules</button></p>`}
+function fixCfg(){const c=cfg;c.players=+c.players;c.low=+c.low;c.nest=+c.nest;c.minBid=+c.minBid;c.win=+c.win;c.birdValue=+c.birdValue;c.lastBonus=+c.lastBonus;['bird','birdAny','bury','stuck'].forEach(k=>c[k]=c[k]===true||c[k]==='true');
+ if(c.mode==='partners'&&c.players%2)c.mode=c.players===3?'solo':'call';
+ while(layout(c).hand<5&&c.nest>2)c.nest--;while(layout(c).hand<5&&c.low<7&&c.players>4)c.low--;
+ if(c.minBid>=totalPts(c))c.minBid=Math.max(5,Math.floor(totalPts(c)*.5/5)*5)}
+function wireRules(){document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{presetId=b.dataset.preset;cfg=presetCfg(presetId);store.set('raven:preset',presetId);store.set('raven:cfg',cfg);rulesChanged()});
+ document.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{cfg[s.dataset.k]=s.value;fixCfg();store.set('raven:cfg',cfg);rulesChanged()});
+ const d=$('#custD');if(d)d.ontoggle=()=>store.set('raven:custOpen',d.open);
+ const r=$('#custReset');if(r)r.onclick=()=>{cfg=presetCfg(presetId);store.set('raven:cfg',cfg);rulesChanged()}}
+function rulesChanged(){if(role==='host'&&screen==='lobby'){resizeLobby();sendLobby()}render()}
+function homeHTML(){const saved=store.get('raven:solo');const rj=store.get('raven:room');
+ return`<div class="hero"><svg class="raven" viewBox="0 0 100 100" style="color:#f6efdc"><use href="#raven"/></svg><p>A trick-taking card game for the family. Bid, name trump, and win the point cards. Play against the computer, or online with up to ${Math.max(3,cfg.players-1)} others.</p></div>
+ <div class="panel stack"><label style="display:grid;gap:6px;font-size:1.1rem">Your name<input id="nm" value="${esc(myName)}" placeholder="Type your name" maxlength="16" autocomplete="nickname"></label></div>
+ ${saved?`<div class="panel stack"><h2>Your game is saved</h2><button class="btn pri big" id="cont">Keep playing (hand ${saved.handNo})</button></div>`:''}
+ <div class="panel stack"><h2>Which rules?</h2>${rulesPicker(false)}</div>
+ <div class="panel stack"><h2>Play</h2>
+  <button class="btn pri big" id="solo">Play with computer players</button>
+  <button class="btn big" id="host">Start an online table for family</button>
+  <div class="row"><input id="code" placeholder="4-letter code" maxlength="4" style="width:10ch;text-transform:uppercase;letter-spacing:.2em;font-size:1.4rem" autocomplete="off"><button class="btn" id="join" style="flex:1">Join a family table</button></div>
+  ${rj?`<button class="btn" id="rejoin">Rejoin table ${esc(rj)}</button>`:''}
+  <p id="jmsg" class="muted" aria-live="polite"></p>
+  <label class="row" style="font-size:1rem"><input type="checkbox" id="onetap" ${oneTap?'checked':''} style="width:28px;height:28px;min-height:0"> Play a card with one tap (otherwise tap once to pick, then again to play)</label>
+ </div>`}
+function seatList(names,kinds,offline){return`<ul class="seats">${names.map((n,i)=>`<li>${i+1}. ${esc(n)} ${kinds[i]==='bot'?'<span class="tag">computer</span>':offline&&offline[i]?'<span class="tag">away, computer playing</span>':''}${i===mySeat?' <span class="tag g">you</span>':''}</li>`).join('')}</ul>`}
+function lobbyHTML(){if(role==='host'){return`<div class="panel stack"><h2>Your table is open</h2><p>Tell your family to open this page, tap <b>Join a family table</b>, and type this code:</p><div class="code" id="lcode">${roomCode||'…'}</div><p class="muted" id="lmsg"></p>
+  <h2>Seats</h2>${seatList(LB.seats.map(s=>s.name),LB.seats.map(s=>s.kind))}<p class="muted">Empty seats are filled by computer players.</p>
+  <button class="btn pri big" id="start" ${roomCode?'':'disabled'}>Deal the cards</button><button class="btn" id="leave">Close the table</button></div>
+  <div class="panel stack"><h2>Rules for this table</h2>${rulesPicker(false)}</div>`}
+ const l=LB;return`<div class="panel stack"><h2>${l?'You are at table '+esc(roomCode):'Connecting…'}</h2>${l?seatList(l.seats.map(s=>s.name),l.seats.map(s=>s.kind)):''}<p class="status">Waiting for the host to deal…</p><button class="btn" id="leave">Leave</button></div>
+ ${l?`<div class="panel"><h2>Rules for this table</h2><ul class="sum">${rulesList(l.cfg).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}`}
+function nm(q){return q===V.me?'You':esc(V.names[q])}
+function teamName(t){const m=seq(V.n).filter(q=>q%2===t);const mine=m.includes(V.me);return mine?'You & '+m.filter(q=>q!==V.me).map(q=>esc(V.names[q])).join(' & '):m.map(q=>esc(V.names[q])).join(' & ')}
+function scoreHTML(){const c=V.cfg;if(c.mode==='partners')return[0,1].map(t=>`<div class="s ${V.me%2===t?'mine':''}">${teamName(t)}<b>${V.scores[t]}</b></div>`).join('');
+ return seq(V.n).map(q=>`<div class="s ${q===V.me?'mine':''}">${nm(q)}<b>${V.scores[q]}</b></div>`).join('')}
+function knownAlly(q){if(V.cfg.mode==='partners')return q!==V.me&&q%2===V.me%2;if(V.bidder<0)return false;if(V.me===V.bidder)return q===V.partner;if(V.me===V.partner)return q===V.bidder;return false}
+function chipHTML(q){const tags=[];if(q===V.dealer)tags.push('<span class="tag">dealer</span>');
+ if(V.phase==='bid'){const b=V.bids[q];if(b==='pass')tags.push('<span class="tag">passed</span>');else if(b!=null)tags.push('<span class="tag g">bid '+b+'</span>')}
+ if(V.bidder===q&&V.phase!=='bid')tags.push('<span class="tag g">bidder '+V.bid+'</span>');
+ if(V.partner===q&&V.cfg.mode==='call'&&V.phase!=='bid')tags.push('<span class="tag g">partner</span>');
+ if(knownAlly(q)&&V.cfg.mode==='partners')tags.push('<span class="tag">your partner</span>');
+ if(V.offline[q])tags.push('<span class="tag">away</span>');
+ const playing=V.phase==='play'||V.phase==='nest';
+ return`<div class="chip ${V.turn===q&&!V.pause&&['bid','nest','play'].includes(V.phase)?'turn':''}"><div class="nm">${q===V.me?'You':esc(V.names[q])}</div><div class="tg">${[q===V.me?'':V.counts[q]+' cards',V.phase==='play'?V.ptsTaken[q]+' pts taken':''].filter(Boolean).join(' · ')}</div><div>${tags.join('')}</div></div>`}
+function statusText(){const p=V.turn,me=V.me;
+ if(V.phase==='bid')return p===me?['Your turn to bid',true]:['Waiting for '+esc(V.names[p])+' to bid…',false];
+ if(V.phase==='nest')return p===me?['You won the bid! Set aside '+V.nestCards.length+' cards and name trump.',true]:[esc(V.names[p])+' won the bid at '+V.bid+' and is looking at the nest…',false];
+ if(V.phase==='play'){if(V.pause)return[(V.trickWinner===me?'You take':esc(V.names[V.trickWinner])+' takes')+' the trick',false];
+  if(p===me){if(V.trick.length){const L=eff(V,V.trick[0].c);return['Your turn. Play '+SN[L]+' if you have it.',true]}return['Your turn. Lead any card.',true]}return['Waiting for '+esc(V.names[p])+'…',false]}
+ return['',false]}
+function tableHTML(){if(!V)return'<p class="status">Waiting for the host…</p>';const c=V.cfg;
+ const order=seq(V.n-1).map(i=>(V.me+1+i)%V.n);
+ const trumpB=V.trump?`<span class="badge pk-${V.trump}" style="border-color:#fff8">${sym(V.trump)} Trump: ${SN[V.trump]}</span>`:'';
+ const bidB=V.bidder>=0?`<span class="badge">Bid: ${V.bid} by ${nm(V.bidder)}</span>`:V.high?`<span class="badge">High bid: ${V.high.amt} by ${nm(V.high.seat)}</span>`:`<span class="badge">Bidding starts at ${c.minBid}</span>`;
+ const callB=V.call?`<span class="badge">Partner card: ${cardName(V.call)}${V.partnerKnown?' ('+nm(V.partner)+')':''}</span>`:'';
+ let mid='';
+ if(V.phase==='handEnd'||V.phase==='over')mid=resultHTML();
+ else{const tr=V.pause||V.trick.length?V.trick:[];
+  mid=`<div class="trick" aria-live="polite">${tr.length?tr.map(t=>`<div class="slot ${V.pause&&t.p===V.trickWinner?'win':''}">${cardHTML(t.c)}<span>${nm(t.p)}</span></div>`).join(''):`<p class="muted" style="align-self:center">${V.phase==='play'?'Cards played this trick show here.':V.phase==='bid'?'Bidding…':''}</p>`}</div>`}
+ const[st,go]=statusText();
+ return`<div class="score">${scoreHTML()}</div>
+ <div class="row" style="margin-top:10px">${bidB}${trumpB}${callB}</div>
+ <div class="opps">${order.map(chipHTML).join('')}</div>
+ ${mid}
+ ${st?`<p class="status ${go?'go':''}">${st}</p>`:''}
+ ${actionHTML()}
+ ${V.phase!=='handEnd'&&V.phase!=='over'?`<div class="hand" id="hand">${handHTML()}</div>`:''}
+ ${showLast&&V.lastTrick?`<div class="panel"><h2>Last trick, taken by ${nm(V.lastTrick.w)}</h2><div class="trick">${V.lastTrick.cards.map(t=>`<div class="slot">${cardHTML(t.c)}<span>${nm(t.p)}</span></div>`).join('')}</div></div>`:''}
+ <div class="foot">${V.lastTrick&&V.phase==='play'?`<button class="btn sm" id="last">${showLast?'Hide':'Show'} last trick</button>`:''}<button class="btn sm" id="rulesB">Rules</button><button class="btn sm" id="leave">${role==='solo'?'Back to start (game is saved)':'Leave the table'}</button></div>
+ <div class="panel" id="rulesP" hidden><h2>Rules for this game</h2><ul class="sum">${rulesList(c).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+ ${V.log.length?`<p class="sub" style="margin-top:14px">${esc(V.log[V.log.length-1])}</p>`:''}`}
+function handHTML(){const h=sortHand(V.hand,V.trump);const me=V.me;
+ if(V.phase==='nest'&&V.turn===me&&V.nestCards){return h.map(c=>cardHTML(c,nestSel.has(c)?'out':'',`data-c="${c}"`).replace('</button>',V.nestCards.includes(c)?'<span class="new">NEW</span></button>':'</button>')).join('')}
+ const myTurn=V.phase==='play'&&V.turn===me&&!V.pause;const L=myTurn?legal({hands:{[me]:V.hand},trick:V.trick,trump:V.trump,cfg:V.cfg},me):null;
+ return h.map(c=>{const ok=myTurn&&L.includes(c);return cardHTML(c,(sel===c&&ok?'sel ':'')+(myTurn&&!ok?'dim':''),ok?`data-c="${c}"`:'')}).join('')}
+function actionHTML(){const me=V.me,c=V.cfg;
+ if(V.phase==='bid'&&V.turn===me){const mn=V.high?V.high.amt+c.step:c.minBid;const mx=totalPts(c);if(bidAmt<mn||bidAmt>mx)bidAmt=mn;
+  return`<div class="act"><button class="btn" id="bm" aria-label="Lower bid" ${bidAmt<=mn?'disabled':''}>−${c.step}</button><span class="bidnum" aria-live="polite">${bidAmt}</span><button class="btn" id="bp" aria-label="Raise bid" ${bidAmt+c.step>mx?'disabled':''}>+${c.step}</button></div>
+  <div class="act"><button class="btn pri" id="bid" style="min-width:180px">Bid ${bidAmt}</button><button class="btn" id="pass" style="min-width:140px">Pass</button></div>
+  <p class="sub">Your bid is how many points you think your side can take. ${totalPts(c)} points are in each hand.</p>`}
+ if(V.phase==='nest'&&V.turn===me&&V.nestCards){const need=V.nestCards.length;const h=V.hand;
+  const cnt=s=>h.filter(x=>x[0]===s&&!nestSel.has(x)).length;
+  let callUI='';if(c.mode==='call'){const deck=deckOf(c).filter(x=>!h.includes(x)||nestSel.has(x));
+   callUI=`<p class="sub" style="margin-top:14px">Name a card you don't have. Whoever holds it is your partner.</p><div class="act"><select id="callS" style="font-size:1.2rem">${deck.sort((a,b)=>(SUITS.indexOf(a[0])-SUITS.indexOf(b[0]))||rk(c,b)-rk(c,a)).map(x=>`<option value="${x}" ${x===nestCall?'selected':''}>${x==='X'?'The Raven':SN[x[0]]+' '+x.slice(1)}</option>`).join('')}</select></div>`;if(!nestCall||!deck.includes(nestCall))nestCall=deck[0]}
+  return`<p class="sub">1. Tap ${need} cards to set aside${c.bury?'':' (not point cards)'}. Chosen: <b>${nestSel.size} of ${need}</b>. Cards marked NEW came from the nest.</p>
+  <p class="sub">2. Pick trump:</p><div class="pick">${SUITS.map(s=>`<button class="pk-${s}" data-tr="${s}" aria-pressed="${nestTrump===s}">${sym(s)} ${SN[s]} (${cnt(s)})</button>`).join('')}</div>${callUI}
+  <div class="act" style="margin-top:14px"><button class="btn" id="suggest">Suggest for me</button><button class="btn pri" id="nestGo" ${nestSel.size===need&&nestTrump?'':'disabled'}>Done</button></div>`}
+ if(V.phase==='play'&&V.turn===me&&!V.pause&&sel&&!oneTap)return`<div class="act"><button class="btn pri big" id="playSel" style="max-width:420px">Play ${cardName(sel)}</button></div>`;
+ return''}
+function resultHTML(){const r=V.result,c=V.cfg;if(!r)return'';const bn=r.bidder===V.me?'You':esc(V.names[r.bidder]);
+ const bidSide=seq(V.n).filter(q=>c.mode==='partners'?q%2===r.bidder%2:(q===r.bidder||q===r.partner));
+ const sideNames=bidSide.map(q=>nm(q)).join(' & ');
+ let head=r.made?`${sideNames} bid ${r.bid} and made it with ${r.B} points!`:`${sideNames} bid ${r.bid} but took only ${r.B}. Set back ${r.bid}.`;
+ const rows=c.mode==='partners'?[0,1].map(t=>`<tr><td>${teamName(t)}</td><td class="n">${t===r.bidder%2?r.B:r.D}</td><td class="n">${r.delta[t]>0?'+':''}${r.delta[t]}</td><td class="n"><b>${V.scores[t]}</b></td></tr>`).join('')
+  :seq(V.n).map(q=>`<tr><td>${nm(q)}${bidSide.includes(q)?' <span class="tag">bidder side</span>':''}</td><td class="n">${r.pts[q]}</td><td class="n">${r.delta[q]>0?'+':''}${r.delta[q]}</td><td class="n"><b>${V.scores[q]}</b></td></tr>`).join('');
+ let over='';if(V.phase==='over'){const w=V.winners;const iWon=w.includes(V.me)||c.mode==='partners'&&w[0]%2===V.me%2;
+  over=`<p class="status go" style="font-size:1.8rem">${c.mode==='partners'?teamName(w[0]%2)+(iWon?' win the game!':' win the game.'):nm(w[0])+(w[0]===V.me?' win the game!':' wins the game.')}</p>`}
+ const canNext=V.phase==='handEnd';const canNew=V.phase==='over'&&role!=='guest';
+ return`<div class="panel">${over}<p class="status ${r.made?'go':''}">${head}</p>
+ <table class="res"><tr><th></th><th class="n">This hand</th><th class="n">Change</th><th class="n">Total</th></tr>${rows}</table>
+ <p class="muted">Trump was ${SN[r.trump]}.${r.call?' Partner card: '+cardName(r.call)+(r.partner>=0?' ('+nm(r.partner)+')':' (no one had it, so the bidder played alone)')+'.':''} The nest held ${r.nestPts} points and went to ${r.lastWinner===V.me?'you':esc(V.names[r.lastWinner])} with the last trick:</p>
+ <div class="row">${sortHand(r.discards,r.trump).map(x=>cardHTML(x,'small')).join('')}</div>
+ <div class="act" style="margin-top:16px">${canNext?`<button class="btn pri big" id="next" style="max-width:420px">Deal the next hand</button>`:''}${canNew?`<button class="btn pri big" id="again" style="max-width:420px">Play a new game</button>`:''}${V.phase==='over'&&role==='guest'?'<p class="muted">The host can start a new game.</p>':''}</div></div>`}
+/* ================= EVENTS ================= */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-c]');if(!t)return;const id=t.id;
+ if(screen==='home'){
+  if(id==='solo')return startSolo();if(id==='cont')return contSolo();if(id==='host')return startHost();
+  if(id==='join')return joinTable(($('#code').value||'').trim().toUpperCase());if(id==='rejoin')return joinTable(store.get('raven:room'));
+  if(id==='onetap'){oneTap=t.checked;store.set('raven:onetap',oneTap)}return}
+ if(screen==='lobby'){if(id==='start')return hostStart();if(id==='leave')return leaveAll();return}
+ if(!V)return;
+ if(id==='leave')return leaveAll();
+ if(id==='rulesB'){const p=$('#rulesP');p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:'smooth'});return}
+ if(id==='last'){showLast=!showLast;return render()}
+ if(id==='bm'){bidAmt-=V.cfg.step;return render()}if(id==='bp'){bidAmt+=V.cfg.step;return render()}
+ if(id==='bid')return send({type:'bid',amt:bidAmt});if(id==='pass')return send({type:'pass'});
+ if(id==='next')return send({type:'next'});if(id==='again')return newRound();
+ if(id==='suggest'){const s=botNest({cfg:V.cfg,hands:{[V.me]:V.hand},nestCards:V.nestCards},V.me);nestSel=new Set(s.discards);nestTrump=s.trump;nestCall=s.call||null;return render()}
+ if(id==='nestGo'){if(V.cfg.mode==='call'){const s=$('#callS');nestCall=s&&s.value}return send({type:'nest',discards:[...nestSel],trump:nestTrump,call:nestCall})}
+ if(t.dataset.tr){nestTrump=t.dataset.tr;return render()}
+ if(id==='playSel'&&sel)return send({type:'play',card:sel});
+ const c=t.dataset.c;if(c){
+  if(V.phase==='nest'){if(nestSel.has(c))nestSel.delete(c);else if(nestSel.size<V.nestCards.length)nestSel.add(c);else toast('You already chose '+V.nestCards.length+'. Tap one to put it back first.');return render()}
+  if(V.phase==='play'){if(oneTap||sel===c)return send({type:'play',card:c});sel=c;return render()}}});
+document.addEventListener('change',e=>{if(e.target.id==='onetap'){oneTap=e.target.checked;store.set('raven:onetap',oneTap)}if(e.target.id==='callS')nestCall=e.target.value;if(e.target.id==='nm'){myName=e.target.value.trim().slice(0,16);store.set('raven:name',myName)}});
+document.addEventListener('input',e=>{if(e.target.id==='nm'){myName=e.target.value.trim().slice(0,16);store.set('raven:name',myName)}});
+$('#home').onclick=()=>{if(screen==='table')return;if(screen==='lobby')return leaveAll();render()};
+function resetLocal(){sel=null;nestSel=new Set();nestTrump=null;nestCall=null;showLast=false}
+/* ================= GAME DRIVER (solo + host) ================= */
+const isAuto=q=>G&&(G.kinds[q]==='bot'||(G.offline&&G.offline[q]));
+function refresh(){if(!G)return;V=viewFor(G,mySeat);if(role==='solo')store.set('raven:solo',G);else if(role==='host')broadcast();
+ if(V.phase!=='play'||V.turn!==mySeat)sel=null;if(V.phase!=='nest'){nestSel=new Set();nestTrump=null}
+ render();schedule()}
+function schedule(){if(botTimer||!G)return;
+ if(G.pause){botTimer=setTimeout(()=>{botTimer=null;resolveTrick(G);refresh()},1800);return}
+ if(['bid','nest','play'].includes(G.phase)&&isAuto(G.turn)){botTimer=setTimeout(()=>{botTimer=null;botAct(G,G.turn);refresh()},G.phase==='nest'?1400:1000)}}
+function hostAct(seat,a){if(!G)return'No game';if(a&&a.type==='next'&&G.kinds[seat]!=='human')return'no';const e=apply(G,seat,a);if(!e){if(seat===mySeat)sel=null;refresh()}return e}
+function send(a){if(role==='guest'){if(hostConn&&hostConn.open)hostConn.send({t:'act',a});else toast('Not connected to the table');return}const e=hostAct(mySeat,a);if(e)toast(e)}
+function nameOrDefault(){return myName||'You'}
+function startSolo(){if(PRESETS.find(p=>p.id===presetId&&p.pending))return toast("Mom's rules aren't in yet");role='solo';mySeat=0;resetLocal();
+ const seats=seq(cfg.players).map(i=>i===0?{name:nameOrDefault(),kind:'human'}:{name:BOTN[i-1],kind:'bot'});G=newGame(cfg,seats);screen='table';refresh()}
+function contSolo(){const s=store.get('raven:solo');if(!s)return;role='solo';mySeat=0;G=s;G.pause&&resolveTrick(G);resetLocal();screen='table';refresh()}
+function newRound(){if(!G)return;const seats=seq(G.n).map(q=>({name:G.names[q],kind:G.kinds[q],cid:G.cids[q]}));const off=G.offline;const on=G.online;G=newGame(G.cfg,seats);G.offline=off;G.online=on;resetLocal();refresh()}
+function leaveAll(){clearTimeout(botTimer);botTimer=null;if(role==='host'){for(const k in conns){try{conns[k].send({t:'bye'})}catch(e){}}}
+ if(role!=='solo')store.del('raven:room');teardown();if(role==='solo'&&G&&G.phase==='over')store.del('raven:solo');G=null;V=null;LB=null;role=null;screen='home';resetLocal();render()}
+/* ================= ONLINE (PeerJS, host is the authority) ================= */
+const LET='ABCDEFGHJKMNPQRSTUVWXYZ';const pid=c=>'raven-table-'+c.toLowerCase();
+function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s)})}
+function setConn(t){$('#conn').textContent=t}
+function teardown(){try{hostConn&&hostConn.close()}catch(e){}for(const k in conns){try{conns[k].close()}catch(e){}}try{peer&&peer.destroy()}catch(e){}peer=null;hostConn=null;conns={};roomCode='';setConn('')}
+async function startHost(){if(PRESETS.find(p=>p.id===presetId&&p.pending))return toast("Mom's rules aren't in yet");role='host';mySeat=0;G=null;screen='lobby';
+ LB={seats:[{name:nameOrDefault(),kind:'human',cid}]};resizeLobby();render();
+ try{await loadPeer()}catch(e){const m=$('#lmsg');if(m)m.textContent='Could not load the connection library. Check the internet connection and try again.';return}
+ const tryOpen=()=>{const code=Array.from({length:4},()=>LET[Math.random()*LET.length|0]).join('');peer=new Peer(pid(code),window.RAVEN_PEER||{});
+  peer.on('open',()=>{roomCode=code;setConn('Table '+code);if(screen==='lobby')render()});
+  peer.on('error',err=>{if(err.type==='unavailable-id'){peer.destroy();tryOpen()}else if(err.type!=='peer-unavailable'){const m=$('#lmsg');if(m)m.textContent='Connection problem ('+err.type+').';toast('Connection problem: '+err.type)}});
+  peer.on('connection',c=>{c.on('data',m=>onHostData(c,m));c.on('close',()=>onGuestClose(c))});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})};
+ tryOpen()}
+function resizeLobby(){const n=cfg.players;const humans=LB.seats.filter(s=>s.kind==='human');
+ if(humans.length>n){toast('There are more people at the table than this game allows');cfg.players=humans.length;fixCfg()}
+ const seats=[];let b=0;for(let i=0;i<cfg.players;i++){const h=LB.seats[i]&&LB.seats[i].kind==='human'?LB.seats[i]:null;seats.push(h||{name:BOTN[b],kind:'bot'});b++}
+ // keep humans who were beyond the new size
+ humans.forEach(h=>{if(!seats.includes(h)){const i=seats.findIndex(s=>s.kind==='bot');if(i>=0)seats[i]=h}});
+ LB.seats=seats;for(const k in conns){const c=conns[k];const i=seats.findIndex(s=>s.cid===c.cid);delete conns[k];if(i>=0){conns[i]=c;c.seat=i}}}
+function sendLobby(){for(const k in conns){try{conns[k].send({t:'lobby',seat:+k,code:roomCode,l:{seats:LB.seats.map(s=>({name:s.name,kind:s.kind})),cfg}})}catch(e){}}}
+function broadcast(){if(!G)return;for(const k in conns){const c=conns[k];if(c&&c.open)try{c.send({t:'view',v:viewFor(G,+k)})}catch(e){}}}
+function onHostData(c,m){if(!m||typeof m!=='object')return;
+ if(m.t==='hello'){const name=String(m.name||'Player').slice(0,16)||'Player';const id=String(m.cid||'');c.cid=id;
+  if(!G){let i=LB.seats.findIndex(s=>s.cid===id);if(i<0)i=LB.seats.findIndex((s,j)=>j>0&&s.kind==='bot');
+   if(i<0){c.send({t:'full'});setTimeout(()=>c.close(),400);return}LB.seats[i]={name,kind:'human',cid:id};conns[i]=c;c.seat=i;toast(name+' joined');render();sendLobby();return}
+  let i=G.cids.findIndex(x=>x===id);if(i<0)i=G.kinds.findIndex((k,j)=>j!==mySeat&&k==='bot');
+  if(i<0||i===mySeat){c.send({t:'full'});setTimeout(()=>c.close(),400);return}
+  G.kinds[i]='human';G.cids[i]=id;G.names[i]=name;G.offline=G.offline||[];G.offline[i]=false;conns[i]=c;c.seat=i;toast(name+' joined');refresh();return}
+ if(m.t==='act'&&G&&c.seat!=null&&conns[c.seat]===c){const e=hostAct(c.seat,m.a);if(e)try{c.send({t:'err',e})}catch(x){}}}
+function onGuestClose(c){if(c.seat==null||conns[c.seat]!==c)return;const i=c.seat;delete conns[i];
+ if(!G){LB.seats[i]={name:BOTN[i-1]||'Bot',kind:'bot'};resizeLobby();render();sendLobby();return}
+ G.offline=G.offline||[];G.offline[i]=true;toast(G.names[i]+' left. The computer will play for them until they rejoin.');refresh()}
+function hostStart(){if(!roomCode)return;resetLocal();G=newGame(cfg,LB.seats);G.online=true;G.offline=[];screen='table';
+ for(const k in conns){try{conns[k].send({t:'start'})}catch(e){}}refresh()}
+async function joinTable(code){const msg=$('#jmsg');if(!/^[A-Z]{4}$/.test(code||'')){if(msg)msg.textContent='Type the 4-letter code from the person hosting.';return}
+ if(msg)msg.textContent='Connecting…';try{await loadPeer()}catch(e){if(msg)msg.textContent='Could not load the connection library. Check the internet connection.';return}
+ teardown();role='guest';peer=new Peer(window.RAVEN_PEER||{});
+ peer.on('error',err=>{const t=err.type==='peer-unavailable'?'No table with that code. Check it and try again.':'Connection problem ('+err.type+').';if(screen==='home'){const m=$('#jmsg');if(m)m.textContent=t}else toast(t);if(err.type==='peer-unavailable'){store.del('raven:room');role=null;if(screen!=='home'){screen='home';render();const m=$('#jmsg');if(m)m.textContent=t}}});
+ peer.on('open',()=>{hostConn=peer.connect(pid(code),{reliable:true});roomCode=code;
+  hostConn.on('open',()=>{store.set('raven:room',code);setConn('Table '+code);hostConn.send({t:'hello',cid,name:nameOrDefault()});if(screen==='home'){screen='lobby';render()}});
+  hostConn.on('data',onGuestData);
+  hostConn.on('close',()=>{if(role!=='guest')return;toast('The connection to the table closed.');setConn('Disconnected. Tap Raven, then Rejoin.')})})}
+function onGuestData(m){if(!m||typeof m!=='object')return;
+ if(m.t==='full'){toast('That table is full.');store.del('raven:room');leaveAll();return}
+ if(m.t==='bye'){toast('The host closed the table.');store.del('raven:room');leaveAll();return}
+ if(m.t==='lobby'){LB=m.l;mySeat=m.seat;roomCode=m.code;if(screen!=='table'){screen='lobby';render()}return}
+ if(m.t==='start'){resetLocal();return}
+ if(m.t==='view'&&m.v&&Array.isArray(m.v.hand)){const prev=V;V=m.v;mySeat=V.me;screen='table';
+  if(V.phase!=='play'||V.turn!==mySeat||!V.hand.includes(sel))sel=null;if(V.phase!=='nest'){nestSel=new Set();nestTrump=null}render();return}
+ if(m.t==='err'&&m.e)toast(m.e)}
+render();
+window.__raven={deckOf,newGame,apply,botAct,resolveTrick,estimate,botPlay,legal,totalPts,presetCfg,PRESETS,get G(){return G},set G(v){G=v}};
+</script>
+</body>
+</html>
