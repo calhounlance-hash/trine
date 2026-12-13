@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a warm family card table; plain words, nothing small or fiddly.
-   IDEA: a green felt table with bold, solid-colour cards and a cream Raven card.
-   COLOUR and TYPE: deep green felt, cream ink, gold for "your turn"; Atkinson Hyperlegible, big. */
-:root{color-scheme:dark;--felt:#0f3d2e;--felt2:#14503c;--panel:#0b2f23;--ink:#fbf6e9;--mute:#cfe3d6;--gold:#f2c14e;--line:#2f6b54;--bad:#ff8a80;--ok:#9be7b0;
+   IDEA: a light-blue felt table with bold, solid-colour cards and a cream Raven card.
+   COLOUR and TYPE: light-blue felt, cream ink, gold for "your turn"; Atkinson Hyperlegible, big. */
+:root{color-scheme:dark;--felt:#2f6c9e;--felt2:#3f80b6;--panel:#16395a;--ink:#fbf6e9;--mute:#dbe8f5;--gold:#f2c14e;--line:#5f93c4;--bad:#ff8a80;--ok:#9be7b0;
  --R:#c62f3a;--Y:#f3c018;--G:#1f8a4c;--K:#232328;--cw:clamp(58px,12vw,104px)}
 *{box-sizing:border-box;min-width:0}
 html{font-size:20px}
@@ -19,8 +19,8 @@ html{background:var(--felt)}
 body{margin:0;background-color:var(--felt);background-image:linear-gradient(var(--felt2),var(--felt) 700px);background-repeat:no-repeat;color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;line-height:1.4;min-height:100vh}
 header{display:flex;align-items:center;gap:12px;padding:12px max(3vw,12px);max-width:1100px;margin:auto}
 header h1{margin:0;font-size:1.7rem;display:flex;align-items:center;gap:10px;cursor:pointer}
-header h1 svg{width:44px;height:44px;color:#f6efdc;--eye:#0f3d2e}
-.hero .raven{--eye:#0f3d2e}
+header h1 svg{width:44px;height:44px;color:#f6efdc;--eye:#16395a}
+.hero .raven{--eye:#16395a}
 header .sp{flex:1}
 main{max-width:1100px;margin:auto;padding:0 max(3vw,12px) 60px}
 button{font:inherit}
@@ -43,7 +43,7 @@ input,select{font:inherit;font-size:1.1rem;padding:10px 12px;border-radius:12px;
 .rule{text-align:left;background:var(--felt);border:3px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;color:var(--ink)}
 .rule b{display:block;font-size:1.15rem}
 .rule span{display:block;font-size:.92rem;color:var(--mute);margin-top:4px}
-.rule[aria-pressed=true]{border-color:var(--gold);background:#1b5a44}
+.rule[aria-pressed=true]{border-color:var(--gold);background:#24507a}
 .rule:disabled{opacity:.6;cursor:default}
 ul.sum{margin:6px 0 0;padding-left:1.2em}ul.sum li{margin:4px 0}
 details summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:8px 0}
@@ -59,6 +59,22 @@ details summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:8px 0}
 .score .s.mine{border-color:var(--gold)}
 .badge{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-size:1.05rem}
 .badge svg{width:26px;height:26px}
+.felt{position:relative;height:clamp(440px,62vw,600px);margin:12px 0;background:radial-gradient(ellipse at center,#5d9fd6 0,#4a8cc4 55%,#3a78ad 100%);border:6px solid #6b4a2b;border-radius:48%/42%;box-shadow:inset 0 0 40px #0006,0 6px 18px #0005}
+.felt .grp{position:absolute;display:flex;align-items:center;gap:8px}
+.felt .grp.col{flex-direction:column}
+.felt .slot{display:grid;justify-items:center;gap:2px;font-size:.9rem;font-weight:700}
+.felt .ph{width:var(--cw);aspect-ratio:5/7;border:2px dashed #ffffff40;border-radius:12px}
+.felt .chip{min-width:0;width:max-content;max-width:230px;padding:6px 10px}
+.felt .chip .tg{white-space:nowrap}
+.felt .slot>span{background:#000a;border-radius:8px;padding:0 8px;white-space:nowrap}
+.felt .slot.empty>span{visibility:hidden}
+.felt .slot.ally>span{background:#9be7b0;color:#0b2f23}
+.felt .slot.win .card{box-shadow:0 0 0 5px var(--gold),0 0 24px var(--gold)}
+.felt .slot.win>span{background:var(--gold);color:#1d1a10}
+.felt .hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:var(--mute);font-size:1.1rem}
+.felt{--cw:clamp(54px,9vw,88px)}
+@media(max-width:600px){.felt{height:560px;border-width:4px;border-radius:30%/20%}.felt .grp{gap:4px}.felt.many .chip{max-width:92px}.felt.many{--cw:46px}.felt.many .chip .tg{white-space:normal}
+ .felt .chip{max-width:104px;padding:4px 6px;border-width:2px}.felt .chip .nm{font-size:.95rem}.felt .chip .tg{font-size:.7rem}.felt .tag{font-size:.68rem;padding:0 4px;margin:1px}.felt .slot{font-size:.8rem}}
 .opps{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
 .chip{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:8px 14px;min-width:150px;text-align:center}
 .chip .nm{font-weight:700;font-size:1.15rem}
@@ -358,6 +374,16 @@ function teamName(t){const m=seq(V.n).filter(q=>q%2===t);const mine=m.includes(V
 function scoreHTML(){const c=V.cfg;if(c.mode==='partners')return[0,1].map(t=>`<div class="s ${V.me%2===t?'mine':''}">${teamName(t)}<b>${V.scores[t]}</b></div>`).join('');
  return seq(V.n).map(q=>`<div class="s ${q===V.me?'mine':''}">${nm(q)}<b>${V.scores[q]}</b></div>`).join('')}
 function knownAlly(q){if(V.cfg.mode==='partners')return q!==V.me&&q%2===V.me%2;if(V.bidder<0)return false;if(V.me===V.bidder)return q===V.partner;if(V.me===V.partner)return q===V.bidder;return false}
+function feltHTML(){const n=V.n,tr=V.trick||[];const played={};tr.forEach(t=>played[t.p]=t.c);let out='';
+ for(let k=0;k<n;k++){const q=(V.me+k)%n;const a=(90+k*360/n)*Math.PI/180;const cx=Math.cos(a),cy=Math.sin(a);
+  const ally=knownAlly(q);const lbl=q===V.me?'You':esc(V.names[q])+(ally?' (partner)':'');
+  const slot=played[q]?`<div class="slot ${V.pause&&q===V.trickWinner?'win':''} ${ally?'ally':''}">${cardHTML(played[q])}<span>${lbl}</span></div>`:`<div class="slot empty"><div class="ph"></div><span>&nbsp;</span></div>`;
+  const chip=chipHTML(q);let st,cls,inner;
+  if(Math.abs(cy)>0.55){const top=cy<0;cls='col';st=`left:${(50+cx*30).toFixed(1)}%;${top?'top':'bottom'}:3%;transform:translateX(-50%)`;inner=top?chip+slot:slot+chip}
+  else{const left=cx<0;cls='rowg';st=`${left?'left':'right'}:2.5%;top:${(50+cy*(n>4?30:50)).toFixed(1)}%;transform:translateY(-50%)`;inner=left?chip+slot:slot+chip}
+  out+=`<div class="grp ${cls}" style="${st}">${inner}</div>`}
+ const msg=!tr.length?`<p class="hint">${V.phase==='bid'?'Bidding…':V.phase==='nest'?'Looking at the nest…':''}</p>`:'';
+ return`<div class="felt ${n>4?'many':''}" aria-live="polite">${msg}${out}</div>`}
 function chipHTML(q){const tags=[];if(q===V.dealer)tags.push('<span class="tag">dealer</span>');
  if(V.phase==='bid'){const b=V.bids[q];if(b==='pass')tags.push('<span class="tag">passed</span>');else if(b!=null)tags.push('<span class="tag g">bid '+b+'</span>')}
  if(V.bidder===q&&V.phase!=='bid')tags.push('<span class="tag g">bidder '+V.bid+'</span>');
@@ -365,7 +391,7 @@ function chipHTML(q){const tags=[];if(q===V.dealer)tags.push('<span class="tag">
  if(knownAlly(q)&&V.cfg.mode==='partners')tags.push('<span class="tag">your partner</span>');
  if(V.offline[q])tags.push('<span class="tag">away</span>');
  const playing=V.phase==='play'||V.phase==='nest';
- return`<div class="chip ${V.turn===q&&!V.pause&&['bid','nest','play'].includes(V.phase)?'turn':''}"><div class="nm">${q===V.me?'You':esc(V.names[q])}</div><div class="tg">${[q===V.me?'':V.counts[q]+' cards',V.phase==='play'?V.ptsTaken[q]+' pts taken':''].filter(Boolean).join(' · ')}</div><div>${tags.join('')}</div></div>`}
+ return`<div class="chip ${V.turn===q&&!V.pause&&['bid','nest','play'].includes(V.phase)?'turn':''}"><div class="nm">${q===V.me?'You':esc(V.names[q])}</div><div class="tg">${[q===V.me?'':V.counts[q]+' cards',V.phase==='play'?V.ptsTaken[q]+' pts':''].filter(Boolean).join(' · ')}</div><div>${tags.join('')}</div></div>`}
 function statusText(){const p=V.turn,me=V.me;
  if(V.phase==='bid')return p===me?['Your turn to bid',true]:['Waiting for '+esc(V.names[p])+' to bid…',false];
  if(V.phase==='nest')return p===me?['You won the bid! Set aside '+V.nestCards.length+' cards and name trump.',true]:[esc(V.names[p])+' won the bid at '+V.bid+' and is looking at the nest…',false];
@@ -377,14 +403,13 @@ function tableHTML(){if(!V)return'<p class="status">Waiting for the host…</p>'
  const trumpB=V.trump?`<span class="badge pk-${V.trump}" style="border-color:#fff8">${sym(V.trump)} Trump: ${SN[V.trump]}</span>`:'';
  const bidB=V.bidder>=0?`<span class="badge">Bid: ${V.bid} by ${nm(V.bidder)}</span>`:V.high?`<span class="badge">High bid: ${V.high.amt} by ${nm(V.high.seat)}</span>`:`<span class="badge">Bidding starts at ${c.minBid}</span>`;
  const callB=V.call?`<span class="badge">Partner card: ${cardName(V.call)}${V.partnerKnown?' ('+nm(V.partner)+')':''}</span>`:'';
- let mid='';
+ let mid='',opps=`<div class="opps">${order.map(chipHTML).join('')}</div>`;
  if(V.phase==='handEnd'||V.phase==='over')mid=resultHTML();
- else{const tr=V.pause||V.trick.length?V.trick:[];
-  mid=`<div class="trick" aria-live="polite">${tr.length?tr.map(t=>`<div class="slot ${V.pause&&t.p===V.trickWinner?'win':''}">${cardHTML(t.c)}<span>${nm(t.p)}</span></div>`).join(''):`<p class="muted" style="align-self:center">${V.phase==='play'?'Cards played this trick show here.':V.phase==='bid'?'Bidding…':''}</p>`}</div>`}
+ else{opps='';mid=feltHTML()}
  const[st,go]=statusText();
  return`<div class="score">${scoreHTML()}</div>
  <div class="row" style="margin-top:10px">${bidB}${trumpB}${callB}</div>
- <div class="opps">${order.map(chipHTML).join('')}</div>
+ ${opps}
  ${mid}
  ${st?`<p class="status ${go?'go':''}">${st}</p>`:''}
  ${actionHTML()}
