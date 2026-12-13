@@ -116,6 +116,9 @@ button.card{cursor:pointer}
 .card.small{--cw:54px}
 .pick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .pick button{display:flex;align-items:center;gap:8px;border-radius:14px;padding:10px 16px;min-height:60px;font-weight:700;font-size:1.1rem;border:3px solid transparent;cursor:pointer}
+.lvlp button{background:var(--felt2);color:var(--ink);border:3px solid var(--line);flex:1;min-width:100px;justify-content:center;text-align:center}
+.lvlp button span{display:grid;gap:2px}.lvlp button small{font-weight:400;font-size:.8rem;color:var(--mute)}
+.lvlp button[aria-pressed=true]{background:var(--gold);color:#1d1a10;border-color:var(--gold)}.lvlp button[aria-pressed=true] small{color:#3b3420}
 .pick button svg{width:26px;height:26px}
 .pick button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
 .pk-R{background:var(--R);color:#fff}.pk-Y{background:var(--Y);color:#1d1a10}.pk-G{background:var(--G);color:#fff}.pk-K{background:var(--K);color:#fff}
@@ -175,7 +178,7 @@ function addLog(G,t){if(G.sim)return;G.log.push(t);if(G.log.length>8)G.log.shift
 function newGame(cfg,seats){const n=cfg.players;const G={cfg:{...cfg},n,names:seats.map(s=>s.name),kinds:seats.map(s=>s.kind),cids:seats.map(s=>s.cid||null),scores:Array(n).fill(0),dealer:Math.random()*n|0,handNo:0,history:[],log:[],est:{}};deal(G);return G}
 function deal(G){const{cfg,n}=G;const d=shuffle(deckOf(cfg));const L=layout(cfg);G.handNo++;G.hands=seq(n).map(()=>d.splice(0,L.hand));G.nest=d.splice(0,cfg.nest);G.nestUp=cfg.nestShow&&G.nest.length?G.nest[0]:null;G.aside=d;
  G.phase='bid';G.bids=Array(n).fill(null);G.high=null;G.bidder=-1;G.bid=0;G.trump=null;G.call=null;G.partner=-1;G.partnerKnown=false;G.discards=[];G.nestCards=[];G.trick=[];G.lastTrick=null;
- G.taken=seq(n).map(()=>[]);G.tricks=Array(n).fill(0);G.pause=false;G.result=null;G.est={};G.turn=cfg.firstBid==='dealer'?G.dealer:(G.dealer+1)%n;addLog(G,'Hand '+G.handNo+'. '+G.names[G.dealer]+' dealt.')}
+ G.taken=seq(n).map(()=>[]);G.voids=seq(n).map(()=>[]);G.tricks=Array(n).fill(0);G.pause=false;G.result=null;G.est={};G.turn=cfg.firstBid==='dealer'?G.dealer:(G.dealer+1)%n;addLog(G,'Hand '+G.handNo+'. '+G.names[G.dealer]+' dealt.')}
 function legal(G,p){const h=G.hands[p];if(!G.trick.length)return h.slice();const L=eff(G,G.trick[0].c);const f=h.filter(c=>eff(G,c)===L);if(!f.length)return h.slice();if(G.cfg.birdAny&&h.includes('X')&&!f.includes('X'))f.push('X');return f}
 function strength(G,c,L){const e=eff(G,c);return e===G.trump?200+rk(G.cfg,c):e===L?rk(G.cfg,c):-1}
 function winnerOf(G,trick){const L=eff(G,trick[0].c);let b=null,bv=-2;for(const t of trick){const v=strength(G,t.c,L);if(v>bv){bv=v;b=t.p}}return b}
@@ -205,6 +208,7 @@ function apply(G,p,a){
   if(a.type!=='play')return'Play a card';const c=a.card;
   if(!G.hands[p].includes(c))return'That card is not in your hand';
   if(!legal(G,p).includes(c))return'You must play '+SN[eff(G,G.trick[0].c)]+' if you have it';
+  if(G.trick.length&&G.voids){const L0=eff(G,G.trick[0].c);if(eff(G,c)!==L0&&!(c==='X'&&cfg.birdAny)&&!G.voids[p].includes(L0))G.voids[p].push(L0)}
   G.hands[p].splice(G.hands[p].indexOf(c),1);G.trick.push({p,c});
   if(G.call&&c===G.call&&G.partner>=0&&!G.partnerKnown){G.partnerKnown=true;addLog(G,G.names[p]+' is the partner!')}
   if(G.trick.length===G.n){G.pause=true;G.trickWinner=winnerOf(G,G.trick)}else G.turn=(p+1)%G.n;
@@ -228,8 +232,8 @@ function endHand(G){const cfg=G.cfg,n=G.n;const pts=G.taken.map(t=>t.reduce((s,c
 function isAlly(G,p,q){if(p===q)return true;if(G.cfg.mode==='partners')return p%2===q%2;if(G.bidder<0)return false;
  if(p===G.bidder)return q===G.partner&&G.partnerKnown;if(p===G.partner)return q===G.bidder;if(q===G.bidder)return false;
  if(G.partnerKnown||G.partner<0&&G.cfg.mode==='solo')return q!==G.partner;return false}
-function botNest(G,p){const cfg=G.cfg,h=G.hands[p],need=G.nestCards.length;
- let T='R',bs=-1;for(const s of SUITS){const sc=h.filter(c=>!isWild(cfg,c)&&c[0]===s).reduce((t,c)=>t+6+rk(cfg,c)*.8,0);if(sc>bs){bs=sc;T=s}}
+function botNest(G,p,T0){const cfg=G.cfg,h=G.hands[p],need=G.nestCards.length;
+ let T=T0||'R',bs=T0?1e9:-1;for(const s of SUITS){if(T0)break;const sc=h.filter(c=>!isWild(cfg,c)&&c[0]===s).reduce((t,c)=>t+6+rk(cfg,c)*.8,0);if(sc>bs){bs=sc;T=s}}
  const g2={trump:T,cfg};const len=s=>h.filter(c=>!isWild(cfg,c)&&c[0]===s).length;const top=cfg.ones==='high'?15:14;
  const keep=c=>{if(isWild(cfg,c))return 2000+rk(cfg,c);if(c[0]===T)return 1000+rk(cfg,c);const r=rk(cfg,c);let v=r;if(r>=top)v+=40;else if(r>=top-1&&len(c[0])>=2)v+=12;v-=Math.max(0,4-len(c[0]))*2;v+=cpts(cfg,c)*.6;return v};
  let pool=h.slice();if(!cfg.bury){const z=h.filter(c=>cpts(cfg,c)===0);if(z.length>=need)pool=z}
@@ -262,19 +266,54 @@ function botPlay(G,p){const cfg=G.cfg,n=G.n,T=G.trump;const L=legal(G,p);if(L.le
   if(isT(c)&&Ld!==T){if(tp>0||bidSide)return c}
   else{const bw=win.filter(boss);if(bw.length&&(tp>0||pts(bw[0])>0||bidSide))return bw[0];if(boss(c))return c}}
  return low(L)}
-function estimate(G,p){const cfg=G.cfg,n=G.n;const mine=G.hands[p].slice();const up=G.nestUp&&!mine.includes(G.nestUp)?G.nestUp:null;const unk=deckOf(cfg).filter(c=>!mine.includes(c)&&c!==up);const S=30,res=[];
+function estimate(G,p,S0,Q){const cfg=G.cfg,n=G.n;const mine=G.hands[p].slice();const up=G.nestUp&&!mine.includes(G.nestUp)?G.nestUp:null;const unk=deckOf(cfg).filter(c=>!mine.includes(c)&&c!==up);const S=S0||30,res=[];
  for(let s=0;s<S;s++){const u=shuffle(unk.slice());const H=G.hands.map((h,q)=>q===p?mine.slice():u.splice(0,h.length));const nest=up?[up,...u.splice(0,cfg.nest-1)]:u.splice(0,cfg.nest);
   const g={cfg,n,names:G.names,hands:H,nest,aside:u,phase:'bid',bids:Array(n).fill(null),high:{seat:p,amt:cfg.minBid},dealer:G.dealer,trump:null,call:null,partner:-1,partnerKnown:false,trick:[],taken:seq(n).map(()=>[]),tricks:Array(n).fill(0),discards:[],scores:Array(n).fill(0),sim:true,pause:false};
   startNest(g);apply(g,p,botNest(g,p));let guard=0;while(g.phase==='play'&&guard++<400){if(g.pause){resolveTrick(g);continue}const e=apply(g,g.turn,{type:'play',card:botPlay(g,g.turn)});if(e)break}
   res.push(g.result?g.result.B:0)}
- res.sort((a,b)=>b-a);const v=res[Math.ceil(S*0.6)-1];return Math.floor(v/cfg.step)*cfg.step}
-function botBid(G,p){if(G.est[p]==null)G.est[p]=estimate(G,p)+(Math.random()<.3?cfgStep(G):0);const cfg=G.cfg;const next=G.high?G.high.amt+cfg.step:cfg.minBid;
- let lim=G.est[p];if(G.high&&cfg.mode==='partners'&&G.high.seat%2===p%2)lim-=15;
+ res.sort((a,b)=>b-a);const v=res[Math.ceil(S*(Q||0.6))-1];return Math.floor(v/cfg.step)*cfg.step}
+function botBid(G,p){const lv=levelOf(G,p);if(G.est[p]==null)G.est[p]=lv==='hard'?estimate(G,p,60,0.42):lv==='easy'?estimate(G,p,20,0.6)+(Math.random()<.5?2*cfgStep(G):0):estimate(G,p)+(Math.random()<.3?cfgStep(G):0);const cfg=G.cfg;const next=G.high?G.high.amt+cfg.step:cfg.minBid;
+ let lim=G.est[p];if(G.high&&cfg.mode==='partners'&&G.high.seat%2===p%2)lim-=lv==='hard'?25:15;
  return next<=lim?{type:'bid',amt:next}:{type:'pass'}}
 const cfgStep=G=>G.cfg.step;
-function botAct(G,p){if(G.pause||G.turn!==p)return;let a;
- if(G.phase==='bid')a=botBid(G,p);else if(G.phase==='nest')a=botNest(G,p);else if(G.phase==='play')a={type:'play',card:botPlay(G,p)};else return;
+function levelOf(G,p){return(G.levels&&G.levels[p])||G.level||'normal'}
+function botAct(G,p){if(G.pause||G.turn!==p)return;let a;const lv=levelOf(G,p);
+ if(G.phase==='bid')a=botBid(G,p);
+ else if(G.phase==='nest')a=lv==='hard'?botNestHard(G,p):botNest(G,p);
+ else if(G.phase==='play'){let c;if(lv==='hard')c=botPlayHard(G,p);else if(lv==='easy'&&Math.random()<.35){const L=legal(G,p);c=L[Math.random()*L.length|0]}else c=botPlay(G,p);a={type:'play',card:c}}
+ else return;
  const e=apply(G,p,a);if(e&&G.phase==='bid')apply(G,p,{type:'pass'})}
+/* ---- Hard: look ahead by playing out many possible deals ---- */
+function playout(g){let guard=0;while(g.phase==='play'&&guard++<400){if(g.pause){resolveTrick(g);continue}if(apply(g,g.turn,{type:'play',card:botPlay(g,g.turn)}))break}}
+function utilityFor(g,p){const r=g.result;if(!r)return 0;const my=r.delta[p];let opp=-1e9;for(let q=0;q<g.n;q++)if(side(g,q)!==side(g,p))opp=Math.max(opp,r.delta[q]);return my-(opp===-1e9?0:opp)}
+function sampleHidden(G,p,buckets,pool){for(let tries=0;tries<12;tries++){const ok=tries<10;const cards=shuffle(pool.slice());const fill=buckets.map(()=>[]);
+  const elig=c=>buckets.map((b,i)=>i).filter(i=>fill[i].length<buckets[i].need&&(!ok||!buckets[i].voids||!buckets[i].voids.includes(eff(G,c))));
+  cards.sort((a,b)=>elig(a).length-elig(b).length);let fail=false;
+  for(const c of cards){const e=elig(c);if(!e.length){fail=true;break}fill[e[Math.random()*e.length|0]].push(c)}
+  if(!fail)return fill}return null}
+function simFrom(G,p,fill,buckets){const n=G.n;const hands=G.hands.map((h,q)=>q===p?h.slice():null);let disc=p===G.bidder?G.discards.slice():[],aside=[];
+ buckets.forEach((b,i)=>{if(b.seat!=null)hands[b.seat]=fill[i].slice();else if(b.kind==='disc')disc=fill[i].slice();else aside=fill[i].slice()});
+ const g={cfg:G.cfg,n,names:G.names,hands,nest:[],aside,phase:'play',bids:[],high:G.high,bidder:G.bidder,bid:G.bid,dealer:G.dealer,trump:G.trump,call:G.call,partner:G.partner,partnerKnown:G.partnerKnown,
+  trick:G.trick.map(t=>({p:t.p,c:t.c})),taken:G.taken.map(t=>t.slice()),tricks:G.tricks.slice(),discards:disc,nestCards:G.nestCards,scores:Array(n).fill(0),turn:G.turn,pause:false,sim:true,lastTrick:null};
+ if(G.call&&!G.partnerKnown&&p!==G.partner)g.partner=hands.findIndex((h,q)=>q!==G.bidder&&h&&h.includes(G.call));
+ return g}
+function botPlayHard(G,p){const L=legal(G,p);if(L.length===1)return L[0];const cfg=G.cfg,n=G.n;const t0=Date.now();
+ const known=new Set(G.hands[p]);G.taken.forEach(t=>t.forEach(c=>known.add(c)));G.trick.forEach(t=>known.add(t.c));if(p===G.bidder)G.discards.forEach(c=>known.add(c));
+ const pool=deckOf(cfg).filter(c=>!known.has(c));const buckets=[];
+ for(let q=0;q<n;q++)if(q!==p)buckets.push({seat:q,need:G.hands[q].length,voids:G.voids&&G.voids[q]});
+ if(p!==G.bidder&&G.discards.length)buckets.push({kind:'disc',need:G.discards.length});
+ const rest=pool.length-buckets.reduce((s,b)=>s+b.need,0);if(rest>0)buckets.push({kind:'aside',need:rest});
+ const sc={};L.forEach(c=>sc[c]=0);let it=0;
+ while(it<200&&(it<12||Date.now()-t0<(window.RAVEN_HARD_MS||350))){const fill=sampleHidden(G,p,buckets,pool);if(!fill)break;
+  for(const c of L){const g=simFrom(G,p,fill,buckets);if(apply(g,p,{type:'play',card:c}))continue;playout(g);sc[c]+=utilityFor(g,p)}it++}
+ if(!it)return botPlay(G,p);
+ let best=L[0];for(const c of L)if(sc[c]>sc[best])best=c;return best}
+function botNestHard(G,p){const cfg=G.cfg,n=G.n;const h=G.hands[p];const cands=SUITS.filter(s=>h.filter(c=>c[0]===s).length>=2);if(!cands.length)return botNest(G,p);
+ const acts=cands.map(T=>botNest(G,p,T));const known=new Set(h);const pool=deckOf(cfg).filter(c=>!known.has(c));const sc=acts.map(()=>0);const t0=Date.now();let it=0;
+ while(it<80&&(it<15||Date.now()-t0<500)){const u=shuffle(pool.slice());const H=G.hands.map((hh,q)=>q===p?null:u.splice(0,hh.length));
+  acts.forEach((a,i)=>{const hands=H.map((hh,q)=>q===p?h.slice():hh.slice());const g={cfg,n,names:G.names,hands,nest:[],aside:u.slice(),phase:'nest',bids:[],high:G.high,bidder:p,bid:G.bid,dealer:G.dealer,trump:null,call:null,partner:-1,partnerKnown:false,trick:[],taken:seq(n).map(()=>[]),tricks:Array(n).fill(0),discards:[],nestCards:G.nestCards,scores:Array(n).fill(0),turn:p,pause:false,sim:true};
+   if(apply(g,p,a))return;playout(g);sc[i]+=utilityFor(g,p)});it++}
+ let b=0;sc.forEach((v,i)=>{if(v>sc[b])b=i});return acts[b]}
 /* ================= VIEWS ================= */
 const FACE={11:'J',12:'Q',13:'K',14:'A'},FACEN={11:'Jack',12:'Queen',13:'King',14:'Ace'};
 function curCfg(){return V?V.cfg:cfg}
@@ -295,6 +334,9 @@ let presetId=store.get('raven:preset')||'mom';
 let cfg=store.get('raven:cfg')||presetCfg(presetId);if(!store.get('raven:momv3')){store.set('raven:momv3',1);presetId='mom';cfg=presetCfg('mom');store.set('raven:preset','mom');store.set('raven:cfg',cfg)}
 if(PRESETS.find(p=>p.id===presetId&&p.pending)){presetId='standard';cfg=presetCfg('standard')}
 let oneTap=!!store.get('raven:onetap');
+let level=store.get('raven:level')||'normal';
+const LVL={easy:['Easy','Makes mistakes'],normal:['Normal','Plays sensibly'],hard:['Hard','Thinks ahead']};
+function levelHTML(){return`<div class="lvl"><p style="margin:0 0 6px;font-size:1.1rem">How well should the computer play?</p><div class="pick lvlp">${Object.keys(LVL).map(k=>`<button data-lvl="${k}" aria-pressed="${level===k}"><span><b>${LVL[k][0]}</b><small>${LVL[k][1]}</small></span></button>`).join('')}</div></div>`}
 let screen='home';     // home | lobby | table
 let role=null;         // solo | host | guest
 let G=null,V=null,mySeat=0,LB=null;
@@ -371,6 +413,7 @@ function homeHTML(){const saved=store.get('raven:solo');const rj=store.get('rave
  ${saved?`<div class="panel stack"><h2>Your game is saved</h2><button class="btn pri big" id="cont">Keep playing (hand ${saved.handNo})</button></div>`:''}
  <div class="panel stack"><h2>Which rules?</h2>${rulesPicker(false)}</div>
  <div class="panel stack"><h2>Play</h2>
+  ${levelHTML()}
   <button class="btn pri big" id="solo">Play with computer players</button>
   <button class="btn big" id="host">Start an online table for family</button>
   <div class="row"><input id="code" placeholder="4-letter code" maxlength="4" style="width:10ch;text-transform:uppercase;letter-spacing:.2em;font-size:1.4rem" autocomplete="off"><button class="btn" id="join" style="flex:1">Join a family table</button></div>
@@ -380,7 +423,7 @@ function homeHTML(){const saved=store.get('raven:solo');const rj=store.get('rave
  </div>`}
 function seatList(names,kinds,offline){return`<ul class="seats">${names.map((n,i)=>`<li>${i+1}. ${esc(n)} ${kinds[i]==='bot'?'<span class="tag">computer</span>':offline&&offline[i]?'<span class="tag">away, computer playing</span>':''}${i===mySeat?' <span class="tag g">you</span>':''}</li>`).join('')}</ul>`}
 function lobbyHTML(){if(role==='host'){return`<div class="panel stack"><h2>Your table is open</h2><p>Tell your family to open this page, tap <b>Join a family table</b>, and type this code:</p><div class="code" id="lcode">${roomCode||'…'}</div><p class="muted" id="lmsg"></p>
-  <h2>Seats</h2>${seatList(LB.seats.map(s=>s.name),LB.seats.map(s=>s.kind))}<p class="muted">Empty seats are filled by computer players.</p>
+  <h2>Seats</h2>${seatList(LB.seats.map(s=>s.name),LB.seats.map(s=>s.kind))}<p class="muted">Empty seats are filled by computer players.</p>${levelHTML()}
   <button class="btn pri big" id="start" ${roomCode?'':'disabled'}>Deal the cards</button><button class="btn" id="leave">Close the table</button></div>
   <div class="panel stack"><h2>Rules for this table</h2>${rulesPicker(false)}</div>`}
  const l=LB;return`<div class="panel stack"><h2>${l?'You are at table '+esc(roomCode):'Connecting…'}</h2>${l?seatList(l.seats.map(s=>s.name),l.seats.map(s=>s.kind)):''}<p class="status">Waiting for the host to deal…</p><button class="btn" id="leave">Leave</button></div>
@@ -468,6 +511,7 @@ function resultHTML(){const r=V.result,c=V.cfg;if(!r)return'';const bn=r.bidder=
  <div class="act" style="margin-top:16px">${canNext?`<button class="btn pri big" id="next" style="max-width:420px">Deal the next hand</button>`:''}${canNew?`<button class="btn pri big" id="again" style="max-width:420px">Play a new game</button>`:''}${V.phase==='over'&&role==='guest'?'<p class="muted">The host can start a new game.</p>':''}</div></div>`}
 /* ================= EVENTS ================= */
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-c]');if(!t)return;const id=t.id;
+ if(t.dataset.lvl){level=t.dataset.lvl;store.set('raven:level',level);if(G&&role==='host'&&screen==='lobby')G.level=level;return render()}
  if(screen==='home'){
   if(id==='solo')return startSolo();if(id==='cont')return contSolo();if(id==='host')return startHost();
   if(id==='join')return joinTable(($('#code').value||'').trim().toUpperCase());if(id==='rejoin')return joinTable(store.get('raven:room'));
@@ -503,9 +547,9 @@ function hostAct(seat,a){if(!G)return'No game';if(a&&a.type==='next'&&G.kinds[se
 function send(a){if(role==='guest'){if(hostConn&&hostConn.open)hostConn.send({t:'act',a});else toast('Not connected to the table');return}const e=hostAct(mySeat,a);if(e)toast(e)}
 function nameOrDefault(){return myName||'You'}
 function startSolo(){if(PRESETS.find(p=>p.id===presetId&&p.pending))return toast("Mom's rules aren't in yet");role='solo';mySeat=0;resetLocal();
- const seats=seq(cfg.players).map(i=>i===0?{name:nameOrDefault(),kind:'human'}:{name:BOTN[i-1],kind:'bot'});G=newGame(cfg,seats);screen='table';refresh()}
-function contSolo(){const s=store.get('raven:solo');if(!s)return;role='solo';mySeat=0;G=s;G.pause&&resolveTrick(G);resetLocal();screen='table';refresh()}
-function newRound(){if(!G)return;const seats=seq(G.n).map(q=>({name:G.names[q],kind:G.kinds[q],cid:G.cids[q]}));const off=G.offline;const on=G.online;G=newGame(G.cfg,seats);G.offline=off;G.online=on;resetLocal();refresh()}
+ const seats=seq(cfg.players).map(i=>i===0?{name:nameOrDefault(),kind:'human'}:{name:BOTN[i-1],kind:'bot'});G=newGame(cfg,seats);G.level=level;screen='table';refresh()}
+function contSolo(){const s=store.get('raven:solo');if(!s)return;role='solo';mySeat=0;G=s;G.level=level;G.pause&&resolveTrick(G);resetLocal();screen='table';refresh()}
+function newRound(){if(!G)return;const seats=seq(G.n).map(q=>({name:G.names[q],kind:G.kinds[q],cid:G.cids[q]}));const off=G.offline;const on=G.online;const lv=G.level;G=newGame(G.cfg,seats);G.level=lv;G.offline=off;G.online=on;resetLocal();refresh()}
 function leaveAll(){clearTimeout(botTimer);botTimer=null;if(role==='host'){for(const k in conns){try{conns[k].send({t:'bye'})}catch(e){}}}
  if(role!=='solo')store.del('raven:room');teardown();if(role==='solo'&&G&&G.phase==='over')store.del('raven:solo');G=null;V=null;LB=null;role=null;screen='home';resetLocal();render()}
 /* ================= ONLINE (PeerJS, host is the authority) ================= */
@@ -541,7 +585,7 @@ function onHostData(c,m){if(!m||typeof m!=='object')return;
 function onGuestClose(c){if(c.seat==null||conns[c.seat]!==c)return;const i=c.seat;delete conns[i];
  if(!G){LB.seats[i]={name:BOTN[i-1]||'Bot',kind:'bot'};resizeLobby();render();sendLobby();return}
  G.offline=G.offline||[];G.offline[i]=true;toast(G.names[i]+' left. The computer will play for them until they rejoin.');refresh()}
-function hostStart(){if(!roomCode)return;resetLocal();G=newGame(cfg,LB.seats);G.online=true;G.offline=[];screen='table';
+function hostStart(){if(!roomCode)return;resetLocal();G=newGame(cfg,LB.seats);G.level=level;G.online=true;G.offline=[];screen='table';
  for(const k in conns){try{conns[k].send({t:'start'})}catch(e){}}refresh()}
 async function joinTable(code){const msg=$('#jmsg');if(!/^[A-Z]{4}$/.test(code||'')){if(msg)msg.textContent='Type the 4-letter code from the person hosting.';return}
  if(msg)msg.textContent='Connecting…';try{await loadPeer()}catch(e){if(msg)msg.textContent='Could not load the connection library. Check the internet connection.';return}
@@ -560,7 +604,7 @@ function onGuestData(m){if(!m||typeof m!=='object')return;
   if(V.phase!=='play'||V.turn!==mySeat||!V.hand.includes(sel))sel=null;if(V.phase!=='nest'){nestSel=new Set();nestTrump=null}render();return}
  if(m.t==='err'&&m.e)toast(m.e)}
 render();
-window.__raven={deckOf,newGame,apply,botAct,resolveTrick,estimate,botPlay,legal,totalPts,presetCfg,PRESETS,get G(){return G},set G(v){G=v}};
+window.__raven={botPlayHard,botNestHard,deckOf,newGame,apply,botAct,resolveTrick,estimate,botPlay,legal,totalPts,presetCfg,PRESETS,get G(){return G},set G(v){G=v}};
 </script>
 </body>
 </html>
