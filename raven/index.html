@@ -150,16 +150,16 @@ const SN={R:'Red',Y:'Yellow',G:'Green',K:'Black',X:'Raven'};
 const BOTN=['Robin','Wren','Finch','Lark','Jay'];
 const BASE={players:4,mode:'partners',low:5,ones:'none',bird:true,birdRank:'high',birdValue:20,birdAny:true,nest:5,minBid:70,step:5,win:300,bury:true,lastBonus:0,stuck:false,firstBid:'left',firstLead:'left',onesValue:15};
 const PRESETS=[
+ {id:'mom',name:"Mom's House Rules",blurb:'Like a regular deck with the 2s, 3s and 4s out: Ace high, then King, Queen, Jack, 10 down to 5, plus the Raven. Kings, Queens, Jacks and 10s are worth 10, 5s are worth 5, the Raven 20. Bids start at 50.',cfg:{faces:true,pts:{5:5,10:10,11:10,12:10,13:10},minBid:50}},
  {id:'standard',name:'Standard rules',blurb:'The rules from the box. 4 players in two teams, cards 5 to 14 plus the Raven, game to 300. Card players also call this Kentucky Discard.',cfg:{}},
  {id:'kentucky',name:'Kentucky style (1s high)',blurb:'Adds the 1s as the highest card in each color, worth 15. Bids start at 100, no points in the nest, game to 500.',cfg:{ones:'high',birdAny:false,minBid:100,win:500,bury:false,stuck:true,firstLead:'bidder'}},
  {id:'call',name:'Call a partner',blurb:'Whole deck, 13 cards each. The bidder names a card, and whoever holds it is their secret partner. Raven ranks between 10 and 11.',cfg:{mode:'call',low:2,ones:'high',birdRank:'mid',birdAny:false,minBid:100,win:500,lastBonus:20,firstBid:'dealer',firstLead:'bidder'}},
  {id:'three',name:'Three players',blurb:'The box rules for 3: cards 4 to 14, no Raven. The bidder plays alone against the other two. Game to 200.',cfg:{players:3,mode:'solo',low:4,bird:false,minBid:50,win:200}},
  {id:'five',name:'Five or six players',blurb:'Cards 1 to 14, no Raven. The bidder calls a partner by naming a card. Game to 150.',cfg:{players:5,mode:'call',low:2,ones:'low',bird:false,nest:6,minBid:30,win:150}},
- {id:'mom',name:"Mom's House Rules",blurb:'Coming soon. These will be added as soon as LC sends them.',pending:true,cfg:{}}
 ];
 const presetCfg=id=>({...BASE,...(PRESETS.find(p=>p.id===id)||PRESETS[0]).cfg});
 function deckOf(c){const d=[];for(const s of SUITS)for(let r=1;r<=14;r++){if(r===1){if(c.ones==='none')continue}else if(r<c.low)continue;d.push(s+r)}if(c.bird)d.push('X');return d}
-function cpts(cfg,c){if(c==='X')return cfg.birdValue;const r=+c.slice(1);if(r===5)return 5;if(r===10||r===14)return 10;if(r===1&&cfg.ones==='high')return cfg.onesValue;return 0}
+function cpts(cfg,c){if(c==='X')return cfg.birdValue;const r=+c.slice(1);if(cfg.pts)return cfg.pts[r]||0;if(r===5)return 5;if(r===10||r===14)return 10;if(r===1&&cfg.ones==='high')return cfg.onesValue;return 0}
 function totalPts(cfg){return deckOf(cfg).reduce((s,c)=>s+cpts(cfg,c),0)+cfg.lastBonus}
 function rk(cfg,c){if(c==='X')return{high:100,mid:10.5,low:0.5}[cfg.birdRank];const r=+c.slice(1);return r===1&&cfg.ones==='high'?15:r}
 function eff(G,c){return c==='X'?(G.trump||'X'):c[0]}
@@ -271,7 +271,10 @@ function botAct(G,p){if(G.pause||G.turn!==p)return;let a;
  if(G.phase==='bid')a=botBid(G,p);else if(G.phase==='nest')a=botNest(G,p);else if(G.phase==='play')a={type:'play',card:botPlay(G,p)};else return;
  const e=apply(G,p,a);if(e&&G.phase==='bid')apply(G,p,{type:'pass'})}
 /* ================= VIEWS ================= */
-function cardName(c){return c==='X'?'the Raven':SN[c[0]]+' '+c.slice(1)}
+const FACE={11:'J',12:'Q',13:'K',14:'A'},FACEN={11:'Jack',12:'Queen',13:'King',14:'Ace'};
+function curCfg(){return V?V.cfg:cfg}
+function lab(r,long){const c=curCfg();return c&&c.faces&&FACE[r]?(long?FACEN[r]:FACE[r]):String(r)}
+function cardName(c){return c==='X'?'the Raven':SN[c[0]]+' '+lab(+c.slice(1),true)}
 function viewFor(G,seat){const v={};for(const k of['cfg','n','names','kinds','scores','dealer','handNo','history','log','phase','bids','high','bidder','bid','trump','call','partnerKnown','trick','lastTrick','tricks','pause','trickWinner','result','turn','winners'])v[k]=G[k];
  const open=G.phase==='handEnd'||G.phase==='over';
  v.hand=G.hands[seat].slice();v.counts=G.hands.map(h=>h.length);v.me=seat;
@@ -283,8 +286,8 @@ const $=s=>document.querySelector(s);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let cid=store.get('raven:cid');if(!cid){cid=Math.random().toString(36).slice(2,10);store.set('raven:cid',cid)}
 let myName=store.get('raven:name')||'';
-let presetId=store.get('raven:preset')||'standard';
-let cfg=store.get('raven:cfg')||presetCfg(presetId);
+let presetId=store.get('raven:preset')||'mom';
+let cfg=store.get('raven:cfg')||presetCfg(presetId);if(!store.get('raven:momv1')){store.set('raven:momv1',1);presetId='mom';cfg=presetCfg('mom');store.set('raven:preset','mom');store.set('raven:cfg',cfg)}
 if(PRESETS.find(p=>p.id===presetId&&p.pending)){presetId='standard';cfg=presetCfg('standard')}
 let oneTap=!!store.get('raven:onetap');
 let screen='home';     // home | lobby | table
@@ -298,15 +301,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const sym=s=>`<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="${s==='G'?1.6:0}" aria-hidden="true"><use href="#sy-${s}"/></svg>`;
 function cardHTML(c,cls='',attrs=''){const tag=attrs.includes('data-c')?'button':'div';
  if(c==='X')return`<${tag} class="card s-X ${cls}" ${attrs} aria-label="The Raven"><svg class="rv" viewBox="0 0 100 100" aria-hidden="true"><use href="#raven"/></svg><span class="rn">RAVEN</span></${tag}>`;
- const s=c[0],r=c.slice(1);return`<${tag} class="card s-${s} ${cls}" ${attrs} aria-label="${SN[s]} ${r}"><span class="c">${r}${sym(s)}</span><span class="n">${r}</span><span class="b">${sym(s)}</span></${tag}>`}
+ const s=c[0],r=lab(+c.slice(1));return`<${tag} class="card s-${s} ${cls}" ${attrs} aria-label="${cardName(c)}"><span class="c">${r}${sym(s)}</span><span class="n">${r}</span><span class="b">${sym(s)}</span></${tag}>`}
 function sortHand(h,trump){const order=trump?[trump,...SUITS.filter(s=>s!==trump)]:SUITS;const tmp={trump,cfg:V?V.cfg:cfg};
  return h.slice().sort((a,b)=>{const ea=a==='X'?(trump||'_'):a[0],eb=b==='X'?(trump||'_'):b[0];if(ea!==eb)return order.indexOf(ea)-order.indexOf(eb);return rk(tmp.cfg,b)-rk(tmp.cfg,a)})}
 function rulesList(c){const L=layout(c),out=[];
  out.push(c.players+' players. '+({partners:c.players===4?'Two teams of two; partners sit across from each other.':'Two teams; every other seat is your partner.',call:'The bidder names a card, and whoever holds it becomes their partner (a secret until that card is played).',solo:'The bidder plays alone against everyone else.'})[c.mode]);
- const lo=c.ones==='none'?c.low:1;out.push('Deck: '+(c.ones==='none'?c.low+' to 14':c.low>2?'1 and '+c.low+' to 14':'1 to 14')+' in four colors'+(c.bird?', plus the Raven':'')+' ('+L.deck+' cards). Each player gets '+L.hand+(c.nest?', with '+c.nest+' in the nest':'')+(L.aside?', and '+L.aside+' set aside unseen':'')+'.');
+ const lo=c.ones==='none'?c.low:1;out.push('Deck: '+(c.faces&&c.ones==='none'?'Ace, King, Queen, Jack, 10 down to '+c.low:c.ones==='none'?c.low+' to 14':c.low>2?'1 and '+c.low+' to 14':'1 to 14')+' in four colors'+(c.bird?', plus the Raven':'')+' ('+L.deck+' cards). Each player gets '+L.hand+(c.nest?', with '+c.nest+' in the nest':'')+(L.aside?', and '+L.aside+' set aside unseen':'')+'.');
  if(c.ones!=='none')out.push(c.ones==='high'?'1s are the highest card in each color.':'1s are the lowest card.');
  if(c.bird)out.push('The Raven is '+({high:'the highest trump',mid:'a trump that ranks between 10 and 11',low:'the lowest trump'})[c.birdRank]+', worth '+c.birdValue+' points. '+(c.birdAny?'You may play it at any time, even if you could follow the color.':'It counts as a trump card, so you play it only when you could play trump.'));
- out.push('Point cards: 5s are worth 5, 10s and 14s are worth 10'+(c.ones==='high'?', 1s are worth '+c.onesValue:'')+(c.bird?', the Raven '+c.birdValue:'')+(c.lastBonus?', and the last trick earns '+c.lastBonus:'')+'. '+totalPts(c)+' points in each hand.');
+ {const by={};deckOf(c).filter(x=>x!=='X'&&x[0]==='R').forEach(x=>{const v=cpts(c,x);if(v){const r=+x.slice(1);(by[v]=by[v]||[]).push(c.faces&&FACEN[r]?FACEN[r]+'s':r+'s')}});
+  const parts=Object.keys(by).sort((a,b)=>a-b).map(v=>by[v].join(', ').replace(/, ([^,]*)$/,' and $1')+' are worth '+v);if(c.bird&&c.birdValue)parts.push('the Raven '+c.birdValue);if(c.lastBonus)parts.push('the last trick earns '+c.lastBonus);
+  out.push('Point cards: '+parts.join('; ')+'. '+totalPts(c)+' points in each hand.')}
  out.push('Bidding starts at '+c.minBid+' and goes up by '+c.step+'. '+(c.firstBid==='dealer'?'The dealer bids first.':'The player left of the dealer bids first.')+' '+(c.stuck?'If everyone passes, the dealer must take it at '+c.minBid+'.':'If everyone passes, the cards are dealt again.'));
  out.push('The high bidder picks up the nest, sets aside the same number of cards'+(c.bury?'':' (no point cards, if they can help it)')+', then names trump. Whoever takes the last trick also gets the points in the nest.');
  out.push((c.firstLead==='bidder'?'The bidder leads first.':'The player left of the dealer leads first.')+' Follow the color that was led if you can; if you can\'t, play anything, including trump.');
@@ -327,6 +332,7 @@ function custHTML(){const nums=(a,b,s)=>{const o=[];for(let i=a;i<=b;i+=s)o.push
  ${opt('mode','Teams',[['partners','Fixed partners (4 or 6 players)'],['call','Bidder calls a partner'],['solo','Bidder plays alone']])}
  ${opt('low','Lowest number card',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']])}
  ${opt('ones','The 1s',[['none','Leave them out'],['high','Highest card, worth 15'],['low','Lowest card, no points']])}
+ ${opt('faces','Card faces',[['false','Numbers 1 to 14'],['true','A, K, Q, J for 14, 13, 12, 11']])}
  ${opt('bird','Raven card',[['true','In the deck'],['false','Leave it out']])}
  ${opt('birdRank','Raven rank',[['high','Highest trump'],['mid','Between 10 and 11'],['low','Lowest trump']])}
  ${opt('birdValue','Raven points',[[20,20],[10,10],[0,0]])}
@@ -340,7 +346,7 @@ function custHTML(){const nums=(a,b,s)=>{const o=[];for(let i=a;i<=b;i+=s)o.push
  ${opt('firstBid','Who bids first',[['left','Left of dealer'],['dealer','The dealer']])}
  ${opt('firstLead','Who leads first',[['left','Left of dealer'],['bidder','The bidder']])}
  </div><p><button class="btn sm" id="custReset">Reset to the selected rules</button></p>`}
-function fixCfg(){const c=cfg;c.players=+c.players;c.low=+c.low;c.nest=+c.nest;c.minBid=+c.minBid;c.win=+c.win;c.birdValue=+c.birdValue;c.lastBonus=+c.lastBonus;['bird','birdAny','bury','stuck'].forEach(k=>c[k]=c[k]===true||c[k]==='true');
+function fixCfg(){const c=cfg;c.players=+c.players;c.low=+c.low;c.nest=+c.nest;c.minBid=+c.minBid;c.win=+c.win;c.birdValue=+c.birdValue;c.lastBonus=+c.lastBonus;['bird','birdAny','bury','stuck','faces'].forEach(k=>c[k]=c[k]===true||c[k]==='true');
  if(c.mode==='partners'&&c.players%2)c.mode=c.players===3?'solo':'call';
  while(layout(c).hand<5&&c.nest>2)c.nest--;while(layout(c).hand<5&&c.low<7&&c.players>4)c.low--;
  if(c.minBid>=totalPts(c))c.minBid=Math.max(5,Math.floor(totalPts(c)*.5/5)*5)}
@@ -430,7 +436,7 @@ function actionHTML(){const me=V.me,c=V.cfg;
  if(V.phase==='nest'&&V.turn===me&&V.nestCards){const need=V.nestCards.length;const h=V.hand;
   const cnt=s=>h.filter(x=>x[0]===s&&!nestSel.has(x)).length;
   let callUI='';if(c.mode==='call'){const deck=deckOf(c).filter(x=>!h.includes(x)||nestSel.has(x));
-   callUI=`<p class="sub" style="margin-top:14px">Name a card you don't have. Whoever holds it is your partner.</p><div class="act"><select id="callS" style="font-size:1.2rem">${deck.sort((a,b)=>(SUITS.indexOf(a[0])-SUITS.indexOf(b[0]))||rk(c,b)-rk(c,a)).map(x=>`<option value="${x}" ${x===nestCall?'selected':''}>${x==='X'?'The Raven':SN[x[0]]+' '+x.slice(1)}</option>`).join('')}</select></div>`;if(!nestCall||!deck.includes(nestCall))nestCall=deck[0]}
+   callUI=`<p class="sub" style="margin-top:14px">Name a card you don't have. Whoever holds it is your partner.</p><div class="act"><select id="callS" style="font-size:1.2rem">${deck.sort((a,b)=>(SUITS.indexOf(a[0])-SUITS.indexOf(b[0]))||rk(c,b)-rk(c,a)).map(x=>`<option value="${x}" ${x===nestCall?'selected':''}>${x==='X'?'The Raven':cardName(x)}</option>`).join('')}</select></div>`;if(!nestCall||!deck.includes(nestCall))nestCall=deck[0]}
   return`<p class="sub">1. Tap ${need} cards to set aside${c.bury?'':' (not point cards)'}. Chosen: <b>${nestSel.size} of ${need}</b>. Cards marked NEW came from the nest.</p>
   <p class="sub">2. Pick trump:</p><div class="pick">${SUITS.map(s=>`<button class="pk-${s}" data-tr="${s}" aria-pressed="${nestTrump===s}">${sym(s)} ${SN[s]} (${cnt(s)})</button>`).join('')}</div>${callUI}
   <div class="act" style="margin-top:14px"><button class="btn" id="suggest">Suggest for me</button><button class="btn pri" id="nestGo" ${nestSel.size===need&&nestTrump?'':'disabled'}>Done</button></div>`}
