@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to play Raven</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6efdc'/%3E%3Cpath d='M60 19C68 14 78 15 84 21C90 22 96 26 99 32C94 33 88 34 83 34C84 37 83 40 80 42L82 46L77 46L78 50L73 50C72 62 64 72 52 77C45 80 39 81 33 82L7 93L11 85L4 81C16 75 25 66 31 55C37 44 46 30 52 24C55 21 57 20 60 19Z' fill='%2316161a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2f6c9e;--bg2:#3f80b6;--panel:#16395a;--ink:#fbf6e9;--mute:#dbe8f5;--gold:#f2c14e;--line:#5f93c4}
+*{box-sizing:border-box}
+html{font-size:22px;background:var(--bg)}
+body{margin:0;background:linear-gradient(var(--bg2),var(--bg) 600px) no-repeat,var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;line-height:1.5}
+main{max-width:640px;margin:auto;padding:16px 16px 60px}
+h1{font-size:2rem;line-height:1.15;margin:8px 0 4px}
+.lead{font-size:1.1rem;color:var(--mute);margin:0 0 16px}
+.go{display:block;text-align:center;background:var(--gold);color:#1d1a10;font-weight:700;font-size:1.3rem;text-decoration:none;border-radius:16px;padding:18px;margin:16px 0}
+.step{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px;margin:22px 0}
+.step h2{display:flex;align-items:center;gap:12px;font-size:1.4rem;line-height:1.2;margin:0 0 10px}
+.num{flex:none;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#1d1a10;font-size:1.4rem}
+.step p,.step li{margin:8px 0}
+.step ul{padding-left:1.1em;margin:8px 0}
+img{display:block;width:100%;height:auto;border-radius:14px;border:2px solid #ffffff55;margin:12px 0;background:var(--bg)}
+img.sm{max-width:420px;margin-left:auto;margin-right:auto}
+b.y{color:var(--gold)}
+.tip{background:#ffffff14;border-left:6px solid var(--gold);border-radius:10px;padding:10px 14px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:1.05rem}
+td{padding:8px 6px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+nav.toc{display:grid;gap:6px;margin:12px 0}
+nav.toc a{color:var(--ink);background:#ffffff14;border-radius:12px;padding:10px 14px;text-decoration:none;font-size:1.05rem}
+</style>
+</head>
+<body>
+<main>
+<h1>How to play Raven</h1>
+<p class="lead">A picture guide, one step at a time. Scroll down slowly. Every picture is what you will see on your phone.</p>
+<a class="go" href="../">Open the game</a>
+<nav class="toc" aria-label="Steps">
+ <a href="#start">1. Starting a game</a>
+ <a href="#table">2. The table</a>
+ <a href="#bid">3. Bidding</a>
+ <a href="#nest">4. If you win the bid</a>
+ <a href="#play">5. Playing a card</a>
+ <a href="#trick">6. Who wins the trick</a>
+ <a href="#score">7. Scoring</a>
+ <a href="#cards">8. Card order and points</a>
+ <a href="#family">9. Playing with family</a>
+ <a href="#tips">10. Good to know</a>
+</nav>
+
+<section class="step" id="start"><h2><span class="num">1</span>Starting a game</h2>
+<p>Type your name in the white box. You only do this once.</p>
+<img src="01-start.jpg" alt="The start screen with the Raven card and the name box">
+<p><b class="y">Mom's House Rules</b> is already picked. It has a gold border.</p>
+<img src="02-rules.jpg" alt="Mom's House Rules box with a gold border">
+<p>To play by yourself, tap the big yellow button <b class="y">Play with computer players</b>. Three computer players join you: Wren is your partner, and Robin and Finch play against you.</p>
+<img src="03-play.jpg" alt="The Play with computer players button">
+</section>
+
+<section class="step" id="table"><h2><span class="num">2</span>The table</h2>
+<ul>
+<li><b>You</b> sit at the bottom.</li>
+<li>Your <b>partner</b> sits across from you, at the top. It says "your partner" under their name.</li>
+<li>The two players on the sides play against you.</li>
+<li>A <b class="y">gold border</b> around a name means it is that player's turn.</li>
+</ul>
+<img src="04-table.jpg" alt="The table with You at the bottom, your partner at the top and opponents on each side">
+<p>Your own cards are at the bottom of the screen, below the table.</p>
+</section>
+
+<section class="step" id="bid"><h2><span class="num">3</span>Bidding</h2>
+<p>Before each hand, everyone bids. Your bid is how many points you think you and your partner can win. There are 270 points in each hand.</p>
+<p>The top card of the nest is turned face up in the middle so everyone can see it.</p>
+<img src="05-bid.jpg" alt="Bidding: the number 60 with minus and plus buttons, a Bid button and a Pass button">
+<ul>
+<li>Tap <b>+5</b> or <b>−5</b> to change the number.</li>
+<li>Tap the yellow <b class="y">Bid</b> button to bid that number.</li>
+<li>Tap <b>Pass</b> if your cards are not good enough. Once you pass, you are out of the bidding for that hand.</li>
+</ul>
+<div class="tip">Bidding starts at 50. Whoever bids the most wins the bid.</div>
+</section>
+
+<section class="step" id="nest"><h2><span class="num">4</span>If you win the bid</h2>
+<p>You pick up the 5 nest cards. They are marked <b class="y">NEW</b>. Now you do three things:</p>
+<ul>
+<li><b>Tap 5 cards</b> you don't want. They drop down and get a red outline. Tap one again to change your mind.</li>
+<li><b>Pick trump</b> by tapping a color. Pick the color you have the most of.</li>
+<li>Tap <b class="y">Done</b>.</li>
+</ul>
+<img src="06-nest.jpg" alt="After winning the bid: color buttons, Suggest for me and Done, and your cards with NEW marks">
+<div class="tip">Not sure? Tap <b>Suggest for me</b>. The game picks the 5 cards and the trump color for you. You can still change them before you tap Done.</div>
+<img src="07-nest-done.jpg" alt="After tapping Suggest for me: five cards set aside and a trump color picked">
+</section>
+
+<section class="step" id="play"><h2><span class="num">5</span>Playing a card</h2>
+<p>When it's your turn, the words turn <b class="y">yellow</b> and tell you what to do.</p>
+<p>If someone has already played, you must play the <b>same color</b> if you have it. Cards you are not allowed to play look <b>faded</b>.</p>
+<img src="08-follow.jpg" alt="Your turn: the table shows the cards already played, and the words tell you which color to play">
+<ul>
+<li><b>Tap a card once.</b> It lifts up.</li>
+<li>Then tap the big yellow <b class="y">Play</b> button, or tap the same card again.</li>
+</ul>
+<img src="09-play.jpg" alt="One card lifted up with a yellow Play button above it, and faded cards that can't be played">
+<div class="tip">If you don't have the color that was led, you can play any card, including a trump.</div>
+</section>
+
+<section class="step" id="trick"><h2><span class="num">6</span>Who wins the trick</h2>
+<p>When everyone has played one card, that is a <b>trick</b>. The winning card <b class="y">glows gold</b> for a moment.</p>
+<img src="10-trick.jpg" alt="Four cards on the table, the winning Raven card glowing gold">
+<ul>
+<li>The <b>highest trump</b> wins.</li>
+<li>If nobody played a trump, the <b>highest card of the color that was led</b> wins.</li>
+<li>Whoever wins the trick leads the next one.</li>
+</ul>
+</section>
+
+<section class="step" id="score"><h2><span class="num">7</span>Scoring</h2>
+<p>When all the cards are played, the game counts the points for you.</p>
+<ul>
+<li>If the team that won the bid got <b>at least</b> what it bid, it scores all the points it took.</li>
+<li>If not, it loses the amount it bid.</li>
+<li>The other team always keeps the points it took.</li>
+<li>Whoever takes the <b>last trick</b> also gets the points in the nest.</li>
+</ul>
+<img src="11-score.jpg" alt="The end of a hand: the bid was made, with a score table and a Deal the next hand button">
+<p>Tap <b class="y">Deal the next hand</b> to keep going. The first team to <b>500</b> wins.</p>
+</section>
+
+<section class="step" id="cards"><h2><span class="num">8</span>Card order and points</h2>
+<p>From highest to lowest:</p>
+<img src="order.png" alt="Card order: Raven, black 5, 1, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5">
+<p>The <b>Raven</b> and the <b>black 5</b> are always trump, whatever color is trump. The black 5 has a gold TRUMP mark.</p>
+<table>
+<tr><td>The Raven</td><td>20 points</td></tr>
+<tr><td>Black 5</td><td>15 points</td></tr>
+<tr><td>Each 1</td><td>15 points</td></tr>
+<tr><td>Each 14, 13, 12 and 10</td><td>10 points</td></tr>
+<tr><td>Each other 5</td><td>5 points</td></tr>
+<tr><td>All other cards</td><td>0</td></tr>
+</table>
+<img src="points.png" alt="The point cards: Raven 20, black 5 15, 1 15, 14, 13, 12 and 10 worth 10, and 5 worth 5">
+<p>The 2s, 3s and 4s are not in the deck.</p>
+</section>
+
+<section class="step" id="family"><h2><span class="num">9</span>Playing with family</h2>
+<p>One person starts the table. The others join it. Each person uses their own phone.</p>
+<p><b>To start a table:</b> tap <b>Start an online table for family</b>. You get a 4-letter code. Read the code to your family, then tap <b class="y">Deal the cards</b> when everyone is in.</p>
+<img src="13-host.jpg" alt="Your table is open, with a 4-letter code and the seats">
+<p><b>To join a table:</b> type the 4-letter code in the white box, then tap <b>Join a family table</b>.</p>
+<img src="12-join.jpg" alt="The code box with four letters typed and the Join a family table button">
+<p>Then wait. The game starts when the person who started the table deals.</p>
+<img src="14-waiting.jpg" alt="You are at the table, waiting for the host to deal">
+<div class="tip">Empty seats are filled by computer players. If someone's phone drops off, the computer plays for them until they come back. To come back, open the game and tap <b>Rejoin table</b>.</div>
+</section>
+
+<section class="step" id="tips"><h2><span class="num">10</span>Good to know</h2>
+<ul>
+<li>Your game is <b>saved by itself</b>. Close it any time. Next time, tap <b class="y">Keep playing</b>.</li>
+<li>Tap <b>Show last trick</b> to see the cards from the trick before.</li>
+<li>Tap <b>Rules</b> at the bottom of the game for a short list of the rules.</li>
+<li>To put Raven on your home screen on an iPhone: open the game in Safari, tap the Share button (a square with an arrow), then tap <b>Add to Home Screen</b>.</li>
+</ul>
+</section>
+
+<a class="go" href="../">Open the game</a>
+</main>
+</body>
+</html>

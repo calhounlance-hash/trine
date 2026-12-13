@@ -366,6 +366,7 @@ function wireRules(){document.querySelectorAll('[data-preset]').forEach(b=>b.onc
 function rulesChanged(){if(role==='host'&&screen==='lobby'){resizeLobby();sendLobby()}render()}
 function homeHTML(){const saved=store.get('raven:solo');const rj=store.get('raven:room');
  return`<div class="hero"><div class="card s-X herocard" aria-hidden="true"><svg class="rv" viewBox="0 0 100 100"><use href="#raven"/></svg><span class="rn">RAVEN</span></div><p>A trick-taking card game for the family. Bid, name trump, and win the point cards. Play against the computer, or online with up to ${Math.max(3,cfg.players-1)} others.</p></div>
+ <a class="btn big" href="guide/" style="display:block;text-align:center;text-decoration:none;margin-top:14px;box-sizing:border-box">How to play (picture guide)</a>
  <div class="panel stack"><label style="display:grid;gap:6px;font-size:1.1rem">Your name<input id="nm" value="${esc(myName)}" placeholder="Type your name" maxlength="16" autocomplete="nickname"></label></div>
  ${saved?`<div class="panel stack"><h2>Your game is saved</h2><button class="btn pri big" id="cont">Keep playing (hand ${saved.handNo})</button></div>`:''}
  <div class="panel stack"><h2>Which rules?</h2>${rulesPicker(false)}</div>
@@ -430,7 +431,7 @@ function tableHTML(){if(!V)return'<p class="status">Waiting for the host…</p>'
  ${actionHTML()}
  ${V.phase!=='handEnd'&&V.phase!=='over'?`<div class="hand" id="hand">${handHTML()}</div>`:''}
  ${showLast&&V.lastTrick?`<div class="panel"><h2>Last trick, taken by ${nm(V.lastTrick.w)}</h2><div class="trick">${V.lastTrick.cards.map(t=>`<div class="slot">${cardHTML(t.c)}<span>${nm(t.p)}</span></div>`).join('')}</div></div>`:''}
- <div class="foot">${V.lastTrick&&V.phase==='play'?`<button class="btn sm" id="last">${showLast?'Hide':'Show'} last trick</button>`:''}<button class="btn sm" id="rulesB">Rules</button><button class="btn sm" id="leave">${role==='solo'?'Back to start (game is saved)':'Leave the table'}</button></div>
+ <div class="foot">${V.lastTrick&&V.phase==='play'?`<button class="btn sm" id="last">${showLast?'Hide':'Show'} last trick</button>`:''}<button class="btn sm" id="rulesB">Rules</button><a class="btn sm" href="guide/" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center">How to play</a><button class="btn sm" id="leave">${role==='solo'?'Back to start (game is saved)':'Leave the table'}</button></div>
  <div class="panel" id="rulesP" hidden><h2>Rules for this game</h2><ul class="sum">${rulesList(c).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
  ${V.log.length?`<p class="sub" style="margin-top:14px">${esc(V.log[V.log.length-1])}</p>`:''}`}
 function handHTML(){const h=sortHand(V.hand,V.trump);const me=V.me;
