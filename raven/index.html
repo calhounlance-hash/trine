@@ -153,7 +153,7 @@ const SN={R:'Red',Y:'Yellow',G:'Green',K:'Black',X:'Raven'};
 const BOTN=['Robin','Wren','Finch','Lark','Jay'];
 const BASE={players:4,mode:'partners',low:5,ones:'none',bird:true,birdRank:'high',birdValue:20,birdAny:true,nest:5,minBid:70,step:5,win:300,bury:true,lastBonus:0,stuck:false,firstBid:'left',firstLead:'left',onesValue:15};
 const PRESETS=[
- {id:'mom',name:"Mom's House Rules",blurb:'The 2s, 3s and 4s are out. The Raven is the top trump, then the black 5, then the 1s, 14 and on down. Raven 20, black 5 and 1s 15, 14s, 13s, 12s and 10s 10, 5s 5. One nest card is turned up before bidding. Bids start at 50.',cfg:{ones:'high',pts:{1:15,5:5,10:10,12:10,13:10,14:10},special:'K5',specialValue:15,nestShow:true,minBid:50}},
+ {id:'mom',name:"Mom's House Rules",blurb:'The 2s, 3s and 4s are out. The Raven is the top trump, then the black 5, then the 1s, 14 and on down. Raven 20, black 5 and 1s 15, 14s, 13s, 12s and 10s 10, 5s 5. One nest card is turned up before bidding. Bids start at 50. Game to 500.',cfg:{ones:'high',pts:{1:15,5:5,10:10,12:10,13:10,14:10},special:'K5',specialValue:15,nestShow:true,minBid:50,win:500}},
  {id:'standard',name:'Standard rules',blurb:'The rules from the box. 4 players in two teams, cards 5 to 14 plus the Raven, game to 300. Card players also call this Kentucky Discard.',cfg:{}},
  {id:'kentucky',name:'Kentucky style (1s high)',blurb:'Adds the 1s as the highest card in each color, worth 15. Bids start at 100, no points in the nest, game to 500.',cfg:{ones:'high',birdAny:false,minBid:100,win:500,bury:false,stuck:true,firstLead:'bidder'}},
  {id:'call',name:'Call a partner',blurb:'Whole deck, 13 cards each. The bidder names a card, and whoever holds it is their secret partner. Raven ranks between 10 and 11.',cfg:{mode:'call',low:2,ones:'high',birdRank:'mid',birdAny:false,minBid:100,win:500,lastBonus:20,firstBid:'dealer',firstLead:'bidder'}},
@@ -291,7 +291,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 let cid=store.get('raven:cid');if(!cid){cid=Math.random().toString(36).slice(2,10);store.set('raven:cid',cid)}
 let myName=store.get('raven:name')||'';
 let presetId=store.get('raven:preset')||'mom';
-let cfg=store.get('raven:cfg')||presetCfg(presetId);if(!store.get('raven:momv2')){store.set('raven:momv2',1);presetId='mom';cfg=presetCfg('mom');store.set('raven:preset','mom');store.set('raven:cfg',cfg)}
+let cfg=store.get('raven:cfg')||presetCfg(presetId);if(!store.get('raven:momv3')){store.set('raven:momv3',1);presetId='mom';cfg=presetCfg('mom');store.set('raven:preset','mom');store.set('raven:cfg',cfg)}
 if(PRESETS.find(p=>p.id===presetId&&p.pending)){presetId='standard';cfg=presetCfg('standard')}
 let oneTap=!!store.get('raven:onetap');
 let screen='home';     // home | lobby | table
