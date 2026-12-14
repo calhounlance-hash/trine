@@ -102,7 +102,7 @@ aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(
 <main>
 <div class="view on" id="v-daily">
   <div>
-    <div class="bar"><span class="big" id="dTime">0:00</span><span class="sub" id="dDate"></span><span class="sub" id="dCount" style="margin-left:auto">0 of 6 trios</span></div>
+    <div class="bar"><span class="big" id="dTime">0:00</span><span class="sub" id="dDate"></span><span class="sub" id="dCount" style="margin-left:auto">0 of 6 trios</span><button class="btn" id="dPause" hidden>Pause</button></div>
     <div class="board" id="dBoard"></div>
   </div>
   <aside>
@@ -113,7 +113,7 @@ aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(
 </div>
 <div class="view" id="v-practice">
   <div>
-    <div class="bar"><span class="big" id="pTime">0:00</span><span class="sub">Practice puzzle</span><span class="sub" id="pCount" style="margin-left:auto">0 of 6 trios</span></div>
+    <div class="bar"><span class="big" id="pTime">0:00</span><span class="sub">Practice puzzle</span><span class="sub" id="pCount" style="margin-left:auto">0 of 6 trios</span><button class="btn" id="pPause" hidden>Pause</button></div>
     <div class="board" id="pBoard"></div>
   </div>
   <aside>
@@ -139,7 +139,7 @@ aside section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(
   <div class="legend" id="legend"></div>
   <p>A <b>trio</b> is three cards where, for each of the four features, the three cards are either all the same or all different. If two cards share a feature and the third doesn't, it isn't a trio. Any two cards have exactly one card in the deck that completes their trio, which is why the whole deck holds 1,080 trios.</p>
   <h2>Daily puzzle</h2>
-  <p>Each day everyone gets the same 12 cards, picked so that exactly six trios are hiding in them. Press Start and find all six. Then tap Copy to text your time to your partner. Cards can be reused across trios. Finishing on consecutive days builds your streak.</p>
+  <p>Each day everyone gets the same 12 cards, picked so that exactly six trios are hiding in them. Press Start and find all six. Then tap Copy to text your time to your partner. Cards can be reused across trios. Need a break? Tap Pause to stop the clock and hide the cards. The game also pauses by itself if you switch apps. Finishing on consecutive days builds your streak.</p>
   <h2>Practice</h2>
   <p>Want more than one puzzle a day? Practice deals a fresh 12-card board with exactly six trios every time you press New puzzle. Practice times don't count toward your daily streak.</p>
   <h2>Duel</h2>
@@ -180,6 +180,11 @@ function ask(title,text){return new Promise(res=>{$('#mTitle').textContent=title
  const done=v=>{m.classList.remove('on');$('#mYes').onclick=$('#mNo').onclick=null;res(v)};$('#mYes').onclick=()=>done(true);$('#mNo').onclick=()=>done(false)})}
 function setCols(el,n){el.style.setProperty('--cols',Math.max(4,Math.ceil(n/3)))}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const elapsed=st=>(st.end||st.pausedAt||Date.now())-st.start-(st.pausedMs||0);
+function pauseT(st){if(st&&st.start&&!st.end&&!st.pausedAt)st.pausedAt=Date.now()}
+function resumeT(st){if(st&&st.pausedAt){st.pausedMs=(st.pausedMs||0)+Date.now()-st.pausedAt;st.pausedAt=null}}
+const blank=n=>Array(n).fill('<div class="card" style="opacity:.15;cursor:default"></div>').join('');
+const pausedCover=id=>`<div class="cover"><strong>Paused</strong><p>The clock is stopped and the cards are hidden.</p><button class="btn pri" id="${id}">Resume</button></div>`;
 
 // tabs
 const views=['daily','practice','duel','about'];
@@ -197,25 +202,28 @@ let dState=store.get(LK)||{found:[],start:null,end:null};
 let dSel=[],hist=store.get('trine:history')||{};
 $('#dDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
 function renderDaily(){const b=$('#dBoard');setCols(b,12);
- b.innerHTML=dBoardIds.map(id=>cardHTML(id,dSel.includes(id)?'sel':'')).join('')+
+ b.innerHTML=(dState.pausedAt?blank(12)+pausedCover('dResume'):dBoardIds.map(id=>cardHTML(id,dSel.includes(id)?'sel':'')).join(''))+
   (!dState.start?`<div class="cover"><strong>Today's puzzle</strong><p>Twelve cards, six hidden trios. The clock starts when you press Start.</p><button class="btn pri" id="dStart">Start</button></div>`:'')+
-  (dState.end?`<div class="cover"><strong>Solved in ${fmt(dState.end-dState.start)}</strong><p>Nice work. A new puzzle arrives at midnight.</p><button class="btn pri" id="dCopy2">Copy result</button><button class="btn" id="dPeek">See the board</button></div>`:'');
+  (dState.end?`<div class="cover"><strong>Solved in ${fmt(elapsed(dState))}</strong><p>Nice work. A new puzzle arrives at midnight.</p><button class="btn pri" id="dCopy2">Copy result</button><button class="btn" id="dPeek">See the board</button></div>`:'');
  const st=$('#dStart');if(st)st.onclick=()=>{dState.start=Date.now();store.set(LK,dState);renderDaily();tick()};
  const pk=$('#dPeek');if(pk)pk.onclick=()=>pk.parentElement.remove();
  const c2=$('#dCopy2');if(c2)c2.onclick=copyResult;
  $('#dCount').textContent=`${dState.found.length} of 6 trios`;
  $('#dFound').innerHTML=Array.from({length:6},(_,i)=>{const t=dState.found[i];return t?`<li class="trio">${t.map(id=>cardHTML(id)).join('')}</li>`:'<li class="trio empty"></li>'}).join('');
- $('#dCopy').disabled=!dState.end;tickOnce()}
-function tickOnce(){const s=dState.start;$('#dTime').textContent=s?fmt((dState.end||Date.now())-s):'0:00'}
-let tickT;function tick(){clearInterval(tickT);if(dState.start&&!dState.end)tickT=setInterval(tickOnce,500)}
-$('#dBoard').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||!dState.start||dState.end)return;const id=+c.dataset.id;
+ $('#dCopy').disabled=!dState.end;$('#dPause').hidden=!dState.start||!!dState.end||!!dState.pausedAt;
+ const rs=$('#dResume');if(rs)rs.onclick=()=>{resumeT(dState);store.set(LK,dState);renderDaily();tick()};tickOnce()}
+function tickOnce(){const s=dState.start;$('#dTime').textContent=s?fmt(elapsed(dState)):'0:00'}
+let tickT;function tick(){clearInterval(tickT);if(dState.start&&!dState.end&&!dState.pausedAt)tickT=setInterval(tickOnce,500)}
+function pauseDaily(){if(!dState.start||dState.end||dState.pausedAt)return;pauseT(dState);dSel=[];store.set(LK,dState);clearInterval(tickT);renderDaily()}
+$('#dPause').onclick=pauseDaily;
+$('#dBoard').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||!c.dataset.id||!dState.start||dState.end||dState.pausedAt)return;const id=+c.dataset.id;
  dSel=dSel.includes(id)?dSel.filter(x=>x!==id):[...dSel,id];
  if(dSel.length<3){c.classList.toggle('sel',dSel.includes(id));return}
  const t=dSel;dSel=[];const k=key(t);
  if(!dAnswers.has(k)){renderDaily();t.forEach(id=>$(`#dBoard .card[data-id="${id}"]`).classList.add('bad'));toast('Not a trio');return}
  if(dState.found.some(f=>key(f)===k)){renderDaily();toast('Already found that one');return}
  dState.found.push([...t].sort((a,b)=>a-b));
- if(dState.found.length===6){dState.end=Date.now();clearInterval(tickT);hist[today]=dState.end-dState.start;store.set('trine:history',hist);toast('All six found!')}else toast('Trio!');
+ if(dState.found.length===6){dState.end=Date.now();clearInterval(tickT);hist[today]=elapsed(dState);store.set('trine:history',hist);toast('All six found!')}else toast('Trio!');
  store.set(LK,dState);renderDaily();renderStats()});
 function streaks(res){const days=Object.keys(res).sort();let best=0,run=0,prev=null;
  for(const d of days){const p=prev&&new Date(prev+'T12:00');if(p)p.setDate(p.getDate()+1);run=p&&dayKey(p)===d?run+1:1;best=Math.max(best,run);prev=d}
@@ -224,7 +232,7 @@ function renderStats(){const[c,b]=streaks(hist);$('#sCur').textContent=c+(c===1?
  const wk=$('#dWeek');wk.innerHTML='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ms=hist[dayKey(d)];
   const cell=document.createElement('div');if(ms!=null)cell.className='w';cell.textContent=d.toLocaleDateString(undefined,{weekday:'narrow'})+' '+(ms!=null?fmt(ms):'–');wk.append(cell)}}
 async function copyResult(){if(!dState.end)return;const[c]=streaks(hist);
- const txt=`Trine ${new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}: all 6 trios in ${fmt(dState.end-dState.start)}${c>1?` · ${c}-day streak`:''}`;
+ const txt=`Trine ${new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}: all 6 trios in ${fmt(elapsed(dState))}${c>1?` · ${c}-day streak`:''}`;
  try{await navigator.clipboard.writeText(txt);toast('Copied: '+txt)}catch(e){toast(txt)}}
 $('#dCopy').onclick=copyResult;
 renderDaily();tick();renderStats();
@@ -236,30 +244,34 @@ function pDeal(){for(;;){const b=shuffle(Math.random).slice(0,12);if(trios(b).le
 function pAnswers(){return new Set(trios(pState.board).map(key))}
 function renderPractice(){const b=$('#pBoard');setCols(b,12);const st=pState;
  if(!st){b.innerHTML=Array(12).fill('<div class="card" style="opacity:.15;cursor:default"></div>').join('')+`<div class="cover"><strong>Practice puzzle</strong><p>A fresh board with six hidden trios, as often as you like. The clock starts when you press Start.</p><button class="btn pri" id="pStart">Start</button></div>`;
-  $('#pStart').onclick=newPractice;$('#pFound').innerHTML=Array(6).fill('<li class="trio empty"></li>').join('');$('#pCount').textContent='0 of 6 trios';$('#pTime').textContent='0:00';renderPStats();return}
- b.innerHTML=st.board.map(id=>cardHTML(id,pSel.includes(id)?'sel':'')).join('')+
-  (st.end?`<div class="cover"><strong>Solved in ${fmt(st.end-st.start)}</strong><p>${st.end-st.start===pStats.best?'That’s your best practice time!':'Ready for another?'}</p><button class="btn pri" id="pAgain">New puzzle</button><button class="btn" id="pPeek">See the board</button></div>`:'');
+  $('#pStart').onclick=newPractice;$('#pPause').hidden=true;$('#pFound').innerHTML=Array(6).fill('<li class="trio empty"></li>').join('');$('#pCount').textContent='0 of 6 trios';$('#pTime').textContent='0:00';renderPStats();return}
+ b.innerHTML=(st.pausedAt?blank(12)+pausedCover('pResume'):st.board.map(id=>cardHTML(id,pSel.includes(id)?'sel':'')).join(''))+
+  (st.end?`<div class="cover"><strong>Solved in ${fmt(elapsed(st))}</strong><p>${elapsed(st)===pStats.best?'That’s your best practice time!':'Ready for another?'}</p><button class="btn pri" id="pAgain">New puzzle</button><button class="btn" id="pPeek">See the board</button></div>`:'');
  const ag=$('#pAgain');if(ag)ag.onclick=newPractice;const pk=$('#pPeek');if(pk)pk.onclick=()=>pk.parentElement.remove();
  $('#pCount').textContent=`${st.found.length} of 6 trios`;
  $('#pFound').innerHTML=Array.from({length:6},(_,i)=>{const t=st.found[i];return t?`<li class="trio">${t.map(id=>cardHTML(id)).join('')}</li>`:'<li class="trio empty"></li>'}).join('');
+ $('#pPause').hidden=!!st.end||!!st.pausedAt;const rs=$('#pResume');if(rs)rs.onclick=()=>{resumeT(st);store.set(PK,st);renderPractice();pTick()};
  pTickOnce();renderPStats()}
 function renderPStats(){$('#pSolved').textContent=pStats.count;$('#pBest').textContent=pStats.best!=null?fmt(pStats.best):'–';
  const r=pStats.recent;$('#pAvg').textContent=r.length?fmt(r.reduce((a,b)=>a+b,0)/r.length):'–'}
-function pTickOnce(){const st=pState;$('#pTime').textContent=st&&st.start?fmt((st.end||Date.now())-st.start):'0:00'}
-let pTickT;function pTick(){clearInterval(pTickT);if(pState&&!pState.end)pTickT=setInterval(pTickOnce,500)}
+function pTickOnce(){const st=pState;$('#pTime').textContent=st&&st.start?fmt(elapsed(st)):'0:00'}
+let pTickT;function pTick(){clearInterval(pTickT);if(pState&&!pState.end&&!pState.pausedAt)pTickT=setInterval(pTickOnce,500)}
+function pausePractice(){const st=pState;if(!st||st.end||st.pausedAt)return;pauseT(st);pSel=[];store.set(PK,st);clearInterval(pTickT);renderPractice()}
+$('#pPause').onclick=pausePractice;
 async function newPractice(){if(pState&&!pState.end&&pState.found.length&&!await ask('Start a new puzzle?','This one isn’t finished yet.'))return;
  pSel=[];pState={board:pDeal(),found:[],start:Date.now(),end:null};store.set(PK,pState);renderPractice();pTick()}
 $('#pNew').onclick=newPractice;
-$('#pBoard').addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');const st=pState;if(!c||!st||st.end)return;const id=+c.dataset.id;
+$('#pBoard').addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');const st=pState;if(!c||!st||st.end||st.pausedAt)return;const id=+c.dataset.id;
  pSel=pSel.includes(id)?pSel.filter(x=>x!==id):[...pSel,id];
  if(pSel.length<3){c.classList.toggle('sel',pSel.includes(id));return}
  const t=pSel;pSel=[];const k=key(t);
  if(!pAnswers().has(k)){renderPractice();t.forEach(id=>$(`#pBoard .card[data-id="${id}"]`).classList.add('bad'));toast('Not a trio');return}
  if(st.found.some(f=>key(f)===k)){renderPractice();toast('Already found that one');return}
  st.found.push([...t].sort((a,b)=>a-b));
- if(st.found.length===6){st.end=Date.now();clearInterval(pTickT);const ms=st.end-st.start;pStats.count++;pStats.best=pStats.best==null?ms:Math.min(pStats.best,ms);pStats.recent=[...pStats.recent,ms].slice(-10);store.set(PSK,pStats);toast('All six found!')}else toast('Trio!');
+ if(st.found.length===6){st.end=Date.now();clearInterval(pTickT);const ms=elapsed(st);pStats.count++;pStats.best=pStats.best==null?ms:Math.min(pStats.best,ms);pStats.recent=[...pStats.recent,ms].slice(-10);store.set(PSK,pStats);toast('All six found!')}else toast('Trio!');
  store.set(PK,st);renderPractice()});
 renderPractice();pTick();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseDaily();pausePractice()}});
 
 /* ---------- DUEL ---------- */
 // mode: null (lobby) | 'local' | 'host' | 'guest'
